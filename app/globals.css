@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+/*
+ * Tungjai Tactile Finance — design tokens
+ * Light/dark values live side by side via light-dark(); the active scheme is
+ * picked by the OS, or forced with <html data-theme="light|dark">.
+ */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root {
+  --c-primary: light-dark(#9b2f00, #ffb59d);
+  --c-on-primary: light-dark(#ffffff, #5d1800);
+  --c-primary-container: light-dark(#c2410c, #c2410c);
+  --c-on-primary-container: #ffece7;
+
+  --c-success: light-dark(#006a63, #80d5cb);
+  --c-on-success: light-dark(#ffffff, #003733);
+  --c-success-container: light-dark(#99efe5, #007068);
+  --c-on-success-container: light-dark(#003733, #9af0e5);
+
+  --c-warning: light-dark(#b45309, #f0a15e);
+  --c-on-warning: light-dark(#ffffff, #4a2200);
+
+  --c-tertiary: light-dark(#0051af, #adc6ff);
+  --c-on-tertiary: light-dark(#ffffff, #002e69);
+
+  --c-error: light-dark(#ba1a1a, #ffb4ab);
+  --c-on-error: light-dark(#ffffff, #690005);
+  --c-error-container: light-dark(#ffdad6, #93000a);
+  --c-on-error-container: light-dark(#93000a, #ffdad6);
+
+  --c-surface: light-dark(#fbf9f6, #131412);
+  --c-surface-lowest: light-dark(#ffffff, #0e0e0d);
+  --c-surface-low: light-dark(#f5f3f0, #1b1c1a);
+  --c-surface-container: light-dark(#efeeeb, #1f201e);
+  --c-surface-high: light-dark(#eae8e5, #2a2a28);
+  --c-surface-highest: light-dark(#e4e2df, #343533);
+  --c-surface-variant: light-dark(#ffdbd0, #59413a);
+  --c-on-surface: light-dark(#1b1c1a, #e4e2df);
+  --c-on-surface-variant: light-dark(#59413a, #e1bfb5);
+  --c-outline: light-dark(#8d7168, #a88a81);
+  --c-outline-variant: light-dark(#e1bfb5, #59413a);
+
+  /* Tactile depth ingredients */
+  --shadow-ambient: light-dark(rgb(41 23 17 / 0.08), rgb(0 0 0 / 0.45));
+  --shadow-ambient-soft: light-dark(rgb(41 23 17 / 0.05), rgb(0 0 0 / 0.25));
+  --shadow-highlight: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.08));
+  --shadow-well: light-dark(rgb(41 23 17 / 0.07), rgb(0 0 0 / 0.4));
+  --btn-lip: light-dark(#5d1800, #832600);
+  --btn-glow: light-dark(rgb(155 47 0 / 0.28), rgb(0 0 0 / 0.5));
+  --btn-secondary-lip: light-dark(#e4e2df, #0e0e0d);
+}
+
+@theme inline {
+  --color-primary: var(--c-primary);
+  --color-on-primary: var(--c-on-primary);
+  --color-primary-container: var(--c-primary-container);
+  --color-on-primary-container: var(--c-on-primary-container);
+  --color-success: var(--c-success);
+  --color-on-success: var(--c-on-success);
+  --color-success-container: var(--c-success-container);
+  --color-on-success-container: var(--c-on-success-container);
+  --color-warning: var(--c-warning);
+  --color-on-warning: var(--c-on-warning);
+  --color-tertiary: var(--c-tertiary);
+  --color-on-tertiary: var(--c-on-tertiary);
+  --color-error: var(--c-error);
+  --color-on-error: var(--c-on-error);
+  --color-error-container: var(--c-error-container);
+  --color-on-error-container: var(--c-on-error-container);
+  --color-surface: var(--c-surface);
+  --color-surface-lowest: var(--c-surface-lowest);
+  --color-surface-low: var(--c-surface-low);
+  --color-surface-container: var(--c-surface-container);
+  --color-surface-high: var(--c-surface-high);
+  --color-surface-highest: var(--c-surface-highest);
+  --color-surface-variant: var(--c-surface-variant);
+  --color-on-surface: var(--c-on-surface);
+  --color-on-surface-variant: var(--c-on-surface-variant);
+  --color-outline: var(--c-outline);
+  --color-outline-variant: var(--c-outline-variant);
+
+  --font-headline: var(--font-anuphan), ui-sans-serif, sans-serif;
+  --font-title: var(--font-anuphan), ui-sans-serif, sans-serif;
+  --font-body: var(--font-noto-thai), ui-sans-serif, sans-serif;
+  --font-label: var(--font-noto-thai), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), var(--font-noto-thai), ui-monospace, monospace;
+
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 30px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+  --text-mono-lg: 24px;
+  --text-mono-lg--line-height: 32px;
+  --text-mono-lg--letter-spacing: -0.5px;
+  --text-mono-lg--font-weight: 700;
+  --text-mono-md: 14px;
+  --text-mono-md--line-height: 20px;
+  --text-mono-md--font-weight: 600;
+
+  --radius-sm: 8px;
+  --radius-base: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+@layer base {
+  body {
+    background: var(--c-surface);
+    color: var(--c-on-surface);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  input,
+  select {
+    color-scheme: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Material Symbols (loaded via <link> in the root layout) */
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: "FILL" 0;
+}
+.material-symbols-outlined.is-filled {
+  font-variation-settings: "FILL" 1;
+}
+
+/* Soft 3D tactile surfaces */
+@utility tactile-card {
+  box-shadow:
+    0 14px 30px -10px var(--shadow-ambient),
+    0 4px 10px -2px var(--shadow-ambient-soft),
+    inset 0 1px 0 var(--shadow-highlight);
+}
+@utility tactile-card-soft {
+  box-shadow:
+    0 8px 20px -6px var(--shadow-ambient),
+    inset 0 1px 0 var(--shadow-highlight);
+}
+@utility tactile-well {
+  box-shadow: inset 0 2px 4px var(--shadow-well);
+}
+@utility badge-3d {
+  box-shadow:
+    0 4px 10px -2px var(--btn-glow),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+@utility btn-3d-primary {
+  box-shadow:
+    0 4px 0 var(--btn-lip),
+    0 8px 16px -4px var(--btn-glow),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+  &:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+      0 2px 0 var(--btn-lip),
+      0 4px 8px -2px var(--btn-glow);
+  }
+}
+@utility btn-3d-secondary {
+  box-shadow:
+    0 3px 0 var(--btn-secondary-lip),
+    0 6px 12px -4px var(--shadow-ambient),
+    inset 0 1px 0 var(--shadow-highlight);
+  &:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--btn-secondary-lip);
+  }
+}
+@utility donut-3d {
+  filter: drop-shadow(0 8px 14px var(--shadow-ambient));
+}
