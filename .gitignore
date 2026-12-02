@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local-only files
+/README.big-tracker.md
+/stitch_desktop_expense_tracker_analytics.zip
