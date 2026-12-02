@@ -1,0 +1,59 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/cn";
+import { Icon } from "@/components/ui/icon";
+import { BrandMark } from "./brand-mark";
+import { isActive, navItems } from "./nav-items";
+import { ThemeToggle } from "./theme-toggle";
+
+/** Desktop navigation rail (lg and up). Below lg the MobileNav takes over. */
+export function Sidebar() {
+  const pathname = usePathname();
+
+  return (
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col justify-between gap-gutter-md border-r border-outline-variant/40 bg-surface-low p-gutter-lg lg:flex">
+      <div className="flex flex-col gap-gutter-lg">
+        <BrandMark />
+        <nav aria-label="เมนูหลัก" className="flex flex-col gap-gutter-xs">
+          {navItems.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-gutter-sm rounded-md px-gutter-md py-3 font-label text-label-lg transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  active
+                    ? "tactile-card-soft border border-outline-variant/40 bg-surface-lowest text-primary"
+                    : "text-on-surface-variant hover:bg-surface-container",
+                )}
+              >
+                <Icon name={item.icon} filled={active} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="tactile-card-soft flex items-center gap-gutter-sm rounded-lg border border-outline-variant/40 bg-surface-lowest p-gutter-sm">
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-variant font-headline text-title-md text-on-surface-variant"
+        >
+          ต
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-label text-label-sm text-on-surface">ต้นกล้า วัฒนา</span>
+          <span className="truncate font-body text-body-sm text-on-surface-variant">
+            แผนการเงินส่วนตัว
+          </span>
+        </div>
+        <ThemeToggle className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+      </div>
+    </aside>
+  );
+}
