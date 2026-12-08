@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { CategoryManager } from "@/features/settings/components/category-manager";
 import { PaymentMethodsCard } from "@/features/settings/components/payment-methods-card";
 import { PreferencesCard } from "@/features/settings/components/preferences-card";
+import { ProfileCard } from "@/features/settings/components/profile-card";
 
 export const metadata: Metadata = { title: "หมวดหมู่และตั้งค่า" };
 
@@ -18,6 +19,7 @@ export default function SettingsPage() {
           <CategoryManager />
         </div>
         <div className="flex flex-col gap-gutter-lg lg:col-span-5">
+          <ProfileCard />
           <PaymentMethodsCard />
           <PreferencesCard />
         </div>

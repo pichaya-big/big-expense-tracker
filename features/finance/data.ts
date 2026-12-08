@@ -7,6 +7,7 @@ import type { FinanceState } from "./types";
  * ใช้เป็น (1) ข้อมูลตั้งต้นของ `npm run db:seed` และ (2) โหมดไม่มี DB (ไม่ได้ตั้ง DATABASE_URL)
  */
 export const initialFinanceState: FinanceState = {
+  profile: { name: "", avatar: null },
   transactions: [],
   categories: [
     { id: 1, name: "อาหารและเครื่องดื่ม", icon: "restaurant", tone: "success", type: "expense" },

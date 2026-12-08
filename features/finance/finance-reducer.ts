@@ -1,5 +1,5 @@
 import { initialFinanceState } from "./data";
-import type { Category, FinanceState, Goal, Preferences, Transaction } from "./types";
+import type { Category, FinanceState, Goal, Preferences, Profile, Transaction } from "./types";
 
 export type FinanceAction =
   | { type: "transaction/add"; transaction: Transaction }
@@ -11,6 +11,7 @@ export type FinanceAction =
   | { type: "category/remove"; id: number }
   | { type: "paymentMethod/toggle"; id: number }
   | { type: "preferences/update"; patch: Partial<Preferences> }
+  | { type: "profile/update"; patch: Partial<Profile> }
   | { type: "reset" }
   /** Replace everything with the server's copy after a write (also fixes up ids). */
   | { type: "sync"; state: FinanceState };
@@ -83,7 +84,11 @@ export function financeReducer(state: FinanceState, action: FinanceAction): Fina
     case "preferences/update":
       return { ...state, preferences: { ...state.preferences, ...action.patch } };
 
+    case "profile/update":
+      return { ...state, profile: { ...state.profile, ...action.patch } };
+
     case "reset":
-      return { ...initialFinanceState, transactions: [], goals: [] };
+      // โปรไฟล์ (ชื่อ/รูป) ไม่ถูกล้างไปกับข้อมูลบัญชี
+      return { ...initialFinanceState, profile: state.profile, transactions: [], goals: [] };
   }
 }

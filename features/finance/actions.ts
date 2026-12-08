@@ -32,6 +32,27 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[], field: s
   return value as T;
 }
 
+const MAX_NAME_LENGTH = 50;
+const MAX_AVATAR_LENGTH = 200_000; // data URL ที่ย่อเหลือ ~256px ปกติไม่เกิน ~40,000 ตัวอักษร
+// รับเฉพาะรูปแรสเตอร์ (ไม่รับ SVG เพราะอาจฝังสคริปต์)
+const AVATAR_PATTERN = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+/** ชื่อที่แสดง: ว่างได้ (กลับไปใช้ค่าเริ่มต้นในหน้าจอ) แต่ไม่เกิน MAX_NAME_LENGTH */
+function profileName(value: unknown): string {
+  if (typeof value !== "string") throw new Error("Invalid name");
+  const trimmed = value.trim();
+  if (trimmed.length > MAX_NAME_LENGTH) throw new Error("Invalid name");
+  return trimmed;
+}
+
+function profileAvatar(value: unknown): string | null {
+  if (value === null) return null;
+  if (typeof value !== "string" || value.length > MAX_AVATAR_LENGTH || !AVATAR_PATTERN.test(value)) {
+    throw new Error("Invalid avatar");
+  }
+  return value;
+}
+
 function id(value: unknown): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) {
     throw new Error("Invalid id");
@@ -176,6 +197,16 @@ export async function applyFinanceAction(action: FinanceAction): Promise<Finance
         }),
         ...(p.budgetAlert !== undefined && { budgetAlert: p.budgetAlert === true }),
         ...(p.weeklySummary !== undefined && { weeklySummary: p.weeklySummary === true }),
+      };
+      await prisma.preferences.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
+      break;
+    }
+
+    case "profile/update": {
+      const p = action.patch;
+      const data = {
+        ...(p.name !== undefined && { displayName: profileName(p.name) }),
+        ...(p.avatar !== undefined && { avatar: profileAvatar(p.avatar) }),
       };
       await prisma.preferences.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
       break;

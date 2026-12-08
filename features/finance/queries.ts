@@ -31,6 +31,10 @@ export async function loadFinanceState(): Promise<FinanceState> {
     ]);
 
   return {
+    profile: {
+      name: preferences?.displayName ?? "",
+      avatar: preferences?.avatar ?? null,
+    },
     transactions: transactions.map((t) => ({
       id: t.id,
       date: toThaiDate(t.occurredAt),

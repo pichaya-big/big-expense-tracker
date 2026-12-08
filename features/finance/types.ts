@@ -52,7 +52,15 @@ export interface Preferences {
   weeklySummary: boolean;
 }
 
+export interface Profile {
+  /** Display name shown in the sidebar. Empty until the user sets one. */
+  name: string;
+  /** Resized image as a data URL, or null to show the initial letter. */
+  avatar: string | null;
+}
+
 export interface FinanceState {
+  profile: Profile;
   transactions: Transaction[];
   categories: Category[];
   budgets: Budget[];

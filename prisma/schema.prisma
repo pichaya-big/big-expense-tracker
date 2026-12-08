@@ -82,8 +82,11 @@ model Goal {
   deadline DateTime @db.Date
 }
 
-// ตารางนี้มีแถวเดียว (id = 1) เก็บการตั้งค่าของแอป
+// ตารางนี้มีแถวเดียว (id = 1) เก็บการตั้งค่าของแอปและโปรไฟล์ผู้ใช้
+// avatar เก็บเป็น data URL ของรูปที่ย่อแล้ว (ฝั่งหน้าบ้านย่อเหลือ ~256px) ไม่ต้องใช้ Storage
 model Preferences {
+  displayName   String     @default("")
+  avatar        String?
   id            Int        @id @default(1)
   currency      Currency   @default(THB)
   dateFormat    DateFormat @default(TH)

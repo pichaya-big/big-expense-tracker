@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
+import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
+import { useFinance } from "@/features/finance/finance-provider";
 import { BrandMark } from "./brand-mark";
 import { isActive, navItems } from "./nav-items";
 import { SignOutButton } from "./sign-out-button";
@@ -12,6 +14,7 @@ import { ThemeToggle } from "./theme-toggle";
 /** Desktop navigation rail (lg and up). Below lg the MobileNav takes over. */
 export function Sidebar() {
   const pathname = usePathname();
+  const { profile } = useFinance().state;
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col justify-between gap-gutter-md border-r border-outline-variant/40 bg-surface-low p-gutter-lg lg:flex">
@@ -41,14 +44,11 @@ export function Sidebar() {
       </div>
 
       <div className="tactile-card-soft flex items-center gap-gutter-sm rounded-lg border border-outline-variant/40 bg-surface-lowest p-gutter-sm">
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-variant font-headline text-title-md text-on-surface-variant"
-        >
-          ต
-        </span>
+        <Avatar name={profile.name} src={profile.avatar} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-label text-label-sm text-on-surface">ต้นกล้า วัฒนา</span>
+          <span className="truncate font-label text-label-sm text-on-surface">
+            {profile.name || "ผู้ใช้"}
+          </span>
           <span className="truncate font-body text-body-sm text-on-surface-variant">
             แผนการเงินส่วนตัว
           </span>
