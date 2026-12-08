@@ -12,6 +12,12 @@ COPY . .
 # เวอร์ชัน (ชื่อ tag) ที่แสดงในหน้าเว็บ ฝังตอน build โดย CI ส่งผ่าน --build-arg
 ARG NEXT_PUBLIC_APP_VERSION=dev
 ENV NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION
+# ค่า NEXT_PUBLIC_* ถูกฝังลง bundle ตอน build และเปลี่ยนไม่ได้หลังจากนั้น
+# จึงต้องส่งผ่าน --build-arg (ค่าเหล่านี้เปิดเผยฝั่ง browser อยู่แล้ว ไม่ใช่ความลับ)
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
+ENV NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 RUN npm run build
 
 FROM node:24-alpine AS runner

@@ -1,0 +1,29 @@
+# =============================================================================
+# BIG TRACKER — รันบน VPS (ถูกเรียกจาก CI deploy job)
+#
+# CI ส่งไฟล์นี้ไปเป็น docker-compose.yml ในโฟลเดอร์ deploy บน VPS
+# image ถูก build ใน CI แล้ว save เป็น tar และ docker load บน VPS
+# จึงใช้ pull_policy: never (ไม่ดึงจาก registry)
+#
+# container เชื่อมเข้า network ภายนอก nginx-proxy-net (ต้องมีอยู่บน VPS ก่อน)
+# ไม่เปิดพอร์ตออกโฮสต์ — Nginx Proxy Manager อ้างผ่านชื่อ big-tracker:3000
+#   สร้าง network ถ้ายังไม่มี: docker network create nginx-proxy-net
+# =============================================================================
+
+services:
+  app:
+    container_name: big-tracker
+    image: big-tracker:${IMAGE_TAG:-latest}
+    pull_policy: never
+    restart: unless-stopped
+    # ไฟล์ server.env อยู่บน VPS ในโฟลเดอร์เดียวกับ compose (ไม่อยู่ใน repo)
+    # ต้องมี DATABASE_URL และ ALLOWED_EMAIL
+    # (NEXT_PUBLIC_SUPABASE_* ถูกฝังใน image ตอน build แล้ว ไม่ต้องใส่ซ้ำ)
+    env_file:
+      - server.env
+    networks:
+      - nginx-proxy-net
+
+networks:
+  nginx-proxy-net:
+    external: true

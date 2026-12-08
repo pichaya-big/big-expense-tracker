@@ -1,11 +1,12 @@
 # =============================================================================
 # BIG TRACKER — รันด้วย Docker Compose
 #
-# รันในเครื่อง:   docker compose up -d --build
+# รันในเครื่อง:   docker compose --env-file .env.local up -d --build
 # เปิดที่:        http://localhost:3000
 # หยุด:           docker compose down
 #
-# ตอนนี้ไม่มี environment variable หรือ service อื่นที่ต้องพึ่ง
+# ใช้ฐานข้อมูล/Supabase ตามค่าใน .env.local (ไม่มี service อื่นใน compose นี้)
+# บน VPS ใช้ docker-compose.prod.yml แทน
 # =============================================================================
 
 services:
@@ -15,6 +16,9 @@ services:
       context: .
       args:
         NEXT_PUBLIC_APP_VERSION: ${APP_VERSION:-dev}
+        # อ่านจาก .env.local (compose อ่านไฟล์นี้ให้เมื่อสั่ง --env-file .env.local)
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}
     image: big-tracker:${APP_VERSION:-latest}
     restart: unless-stopped
     # DATABASE_URL และค่า Supabase จาก .env.local (ไม่ได้ฝังลงใน image)
