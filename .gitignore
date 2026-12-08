@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ไฟล์ตัวอย่างให้ commit ได้ (ไม่มีค่าจริง)
+!.env*.example
 
 # vercel
 .vercel
@@ -43,3 +45,6 @@ next-env.d.ts
 # local-only files
 /README.big-tracker.md
 /stitch_desktop_expense_tracker_analytics.zip
+
+# prisma generated client
+/generated/prisma

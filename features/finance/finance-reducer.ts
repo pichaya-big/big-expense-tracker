@@ -11,10 +11,15 @@ export type FinanceAction =
   | { type: "category/remove"; id: number }
   | { type: "paymentMethod/toggle"; id: number }
   | { type: "preferences/update"; patch: Partial<Preferences> }
-  | { type: "reset" };
+  | { type: "reset" }
+  /** Replace everything with the server's copy after a write (also fixes up ids). */
+  | { type: "sync"; state: FinanceState };
 
 export function financeReducer(state: FinanceState, action: FinanceAction): FinanceState {
   switch (action.type) {
+    case "sync":
+      return action.state;
+
     case "transaction/add":
       return { ...state, transactions: [action.transaction, ...state.transactions] };
 

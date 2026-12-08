@@ -1,0 +1,92 @@
+// Prisma schema สำหรับ big-tracker (ฐานข้อมูล Supabase Postgres)
+// หลัง `prisma migrate` หรือ `prisma generate` ให้ client อยู่ที่ generated/prisma
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TransactionType {
+  income
+  expense
+}
+
+enum Tone {
+  primary
+  success
+  tertiary
+  warning
+}
+
+enum Currency {
+  THB
+  USD
+}
+
+enum DateFormat {
+  TH
+  EN
+}
+
+model Category {
+  id           Int             @id @default(autoincrement())
+  name         String          @unique
+  icon         String
+  tone         Tone
+  type         TransactionType
+  transactions Transaction[]
+  budget       Budget?
+}
+
+model PaymentMethod {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  icon         String
+  tone         Tone
+  enabled      Boolean       @default(true)
+  transactions Transaction[]
+}
+
+model Transaction {
+  id              Int             @id @default(autoincrement())
+  occurredAt      DateTime        @db.Date
+  title           String
+  type            TransactionType
+  amount          Decimal         @db.Decimal(12, 2)
+  note            String          @default("")
+  categoryId      Int
+  category        Category        @relation(fields: [categoryId], references: [id])
+  paymentMethodId Int
+  paymentMethod   PaymentMethod   @relation(fields: [paymentMethodId], references: [id])
+  createdAt       DateTime        @default(now())
+
+  @@index([occurredAt])
+}
+
+model Budget {
+  id         Int      @id @default(autoincrement())
+  categoryId Int      @unique
+  category   Category @relation(fields: [categoryId], references: [id])
+  limit      Decimal  @db.Decimal(12, 2)
+}
+
+model Goal {
+  id       Int      @id @default(autoincrement())
+  title    String
+  saved    Decimal  @db.Decimal(12, 2)
+  target   Decimal  @db.Decimal(12, 2)
+  deadline DateTime @db.Date
+}
+
+// ตารางนี้มีแถวเดียว (id = 1) เก็บการตั้งค่าของแอป
+model Preferences {
+  id            Int        @id @default(1)
+  currency      Currency   @default(THB)
+  dateFormat    DateFormat @default(TH)
+  budgetAlert   Boolean    @default(true)
+  weeklySummary Boolean    @default(true)
+}
