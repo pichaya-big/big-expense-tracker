@@ -1,0 +1,54 @@
+# =============================================================================
+# BIG TRACKER — CI (GitHub Actions)
+#
+# ตรวจคุณภาพโค้ด Next.js ทุกครั้งที่มี PR และ push เข้า main
+#   1. npm ci          ติดตั้ง dependencies จาก package-lock.json
+#   2. npm run lint    ESLint
+#   3. tsc --noEmit    Type-check
+#   4. npm run build   Build production
+#
+# Trigger: เฉพาะตอนสร้าง tag ที่ขึ้นต้นด้วย v* (เช่น v0.1.0)
+#
+# ยังไม่มีขั้น deploy — เพิ่มทีหลังได้เมื่อเลือก hosting แล้ว
+# =============================================================================
+
+name: CI
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: lint, type-check, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
