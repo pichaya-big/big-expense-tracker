@@ -1,12 +1,21 @@
+import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Sidebar } from "@/components/layout/sidebar";
 import { FinanceProvider } from "@/features/finance/finance-provider";
-import { loadInitialFinance } from "@/features/finance/queries";
+import { isDatabaseConfigured, loadInitialFinance } from "@/features/finance/queries";
+import { requireUser } from "@/lib/auth";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
 
 /** Reads the ledger at request time (database) and hands it to the client provider. */
 async function FinanceData({ children }: { children: ReactNode }) {
+  // ทุกอย่างด้านล่าง (ตรวจ session, อ่าน DB) ต้องทำตอน request จริงเท่านั้น
+  // supabase-js เรียก Date.now() เช็กอายุ token ซึ่งห้ามเกิดตอน prerender
+  await connection();
+  // ระบบส่วนตัว: ถ้ามี DB หรือ Supabase ต้องล็อกอินก่อน (ถ้ามี DB แต่ไม่ได้ตั้งค่า Supabase จะ throw = ปิดไว้ ไม่เปิดโล่ง)
+  // โหมดสาธิตที่ไม่มีทั้งสองอย่างข้ามไปได้ เพราะเป็นแค่ข้อมูลตัวอย่างในหน่วยความจำ
+  if (isDatabaseConfigured() || isSupabaseConfigured()) await requireUser();
   const { state, persist } = await loadInitialFinance();
   return (
     <FinanceProvider initialState={state} persist={persist}>

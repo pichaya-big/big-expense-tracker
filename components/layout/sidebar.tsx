@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { Icon } from "@/components/ui/icon";
 import { BrandMark } from "./brand-mark";
 import { isActive, navItems } from "./nav-items";
+import { SignOutButton } from "./sign-out-button";
 import { ThemeToggle } from "./theme-toggle";
 
 /** Desktop navigation rail (lg and up). Below lg the MobileNav takes over. */
@@ -53,6 +54,7 @@ export function Sidebar() {
           </span>
         </div>
         <ThemeToggle className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        <SignOutButton />
       </div>
     </aside>
   );

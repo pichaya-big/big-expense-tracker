@@ -1,12 +1,12 @@
 "use server";
 
+import { getAllowedUser } from "@/lib/auth";
 import { parseThaiDate } from "@/lib/thai-date";
 import type { FinanceAction } from "./finance-reducer";
 import { getDb, isDatabaseConfigured, loadFinanceState } from "./queries";
 import type { FinanceState, Tone, TransactionType } from "./types";
 
-// Server Action เป็น endpoint ที่ใครก็ยิง POST มาได้ จึงตรวจ input ทุกครั้ง
-// (ยังไม่มีระบบล็อกอิน — ถ้าเปิดสู่สาธารณะ ต้องเพิ่ม auth ก่อน)
+// Server Action เป็น endpoint ที่ใครก็ยิง POST มาได้ จึงตรวจสิทธิ์และ input ทุกครั้ง
 
 const TONES: Tone[] = ["primary", "success", "tertiary", "warning"];
 const TYPES: TransactionType[] = ["income", "expense"];
@@ -39,15 +39,21 @@ function id(value: unknown): number {
   return value;
 }
 
+/** ต้องมี DB และผู้ใช้ที่ล็อกอิน+ได้รับอนุญาตเท่านั้น (ไม่เชื่อ proxy หรือ UI) */
+async function assertAccess() {
+  if (!isDatabaseConfigured()) throw new Error("DATABASE_URL is not set");
+  if (!(await getAllowedUser())) throw new Error("Unauthorized");
+}
+
 /** ดึงข้อมูลล่าสุดจาก DB (ใช้ซิงก์หน้าบ้านหลัง action ล้มเหลว) */
 export async function refreshFinanceState(): Promise<FinanceState> {
-  if (!isDatabaseConfigured()) throw new Error("DATABASE_URL is not set");
+  await assertAccess();
   return loadFinanceState();
 }
 
 /** รับ action เดียวกับ reducer ฝั่งหน้าบ้าน บันทึกลง DB แล้วคืน state ล่าสุดทั้งก้อน */
 export async function applyFinanceAction(action: FinanceAction): Promise<FinanceState> {
-  if (!isDatabaseConfigured()) throw new Error("DATABASE_URL is not set");
+  await assertAccess();
   const prisma = await getDb();
 
   switch (action.type) {
