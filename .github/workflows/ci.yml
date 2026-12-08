@@ -2,7 +2,7 @@
 # BIG TRACKER — CI/CD (GitHub Actions)
 #
 # Flow (ทำงานเฉพาะตอน push tag v* เช่น v0.1.0)
-#   check  : npm ci -> lint -> tsc -> build
+#   check  : npm ci -> lint -> build -> tsc
 #   build  : docker image (tag = ชื่อ tag) -> save เป็น tar
 #   deploy : ส่ง tar + compose ไป VPS ผ่าน SSH -> docker load -> compose up
 #
@@ -56,11 +56,13 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Type-check
-        run: npx tsc --noEmit
-
+      # build รัน prisma generate และให้ Next สร้าง type (เช่น LayoutProps)
+      # จึงต้อง type-check หลัง build ไม่งั้นหา Prisma client / type ไม่เจอ
       - name: Build
         run: npm run build
+
+      - name: Type-check
+        run: npx tsc --noEmit
 
   # ---------------------------------------------------------------------------
   # Build — build image แล้ว save เป็น tar ส่งต่อให้ job deploy (ไม่ใช้ registry)
