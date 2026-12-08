@@ -1,18 +1,27 @@
 # =============================================================================
-# BIG TRACKER — CI (GitHub Actions)
+# BIG TRACKER — CI/CD (GitHub Actions)
 #
-# ตรวจคุณภาพโค้ด Next.js ทุกครั้งที่มี PR และ push เข้า main
-#   1. npm ci          ติดตั้ง dependencies จาก package-lock.json
-#   2. npm run lint    ESLint
-#   3. tsc --noEmit    Type-check
-#   4. npm run build   Build production
+# Flow (ทำงานเฉพาะตอน push tag v* เช่น v0.1.0)
+#   check  : npm ci -> lint -> tsc -> build
+#   build  : docker image (tag = ชื่อ tag) -> save เป็น tar
+#   deploy : ส่ง tar + compose ไป VPS ผ่าน SSH -> docker load -> compose up
 #
-# Trigger: เฉพาะตอนสร้าง tag ที่ขึ้นต้นด้วย v* (เช่น v0.1.0)
+# Secrets (Settings > Secrets and variables > Actions)
+#   VPS_HOST                              = IP หรือโดเมนของ VPS
+#   VPS_USER                              = user ที่ใช้ SSH และอยู่ในกลุ่ม docker
+#   VPS_SSH_KEY                           = private key (ทั้งไฟล์)
+#   VPS_PORT                              = พอร์ต SSH (ไม่ใส่ = 22)
+#   VPS_DEPLOY_DIR                        = โฟลเดอร์บน VPS เช่น /opt/big-tracker
+#   NEXT_PUBLIC_SUPABASE_URL              = ฝังใน image ตอน build
+#   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY  = ฝังใน image ตอน build
 #
-# ยังไม่มีขั้น deploy — เพิ่มทีหลังได้เมื่อเลือก hosting แล้ว
+# DATABASE_URL / ALLOWED_EMAIL อยู่ในไฟล์ server.env บน VPS ไม่ต้องใส่ใน GitHub
+# Migration: รัน `npm run db:deploy` จากเครื่องก่อน release ที่แก้ schema
+#
+# Environment: production (ใส่ required reviewers ได้ใน Settings > Environments)
 # =============================================================================
 
-name: CI
+name: CI/CD
 
 on:
   push:
@@ -52,3 +61,92 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # Build — build image แล้ว save เป็น tar ส่งต่อให้ job deploy (ไม่ใช้ registry)
+  # ---------------------------------------------------------------------------
+  build:
+    name: build image
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      IMAGE_TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          docker build \
+            --build-arg NEXT_PUBLIC_APP_VERSION="${IMAGE_TAG}" \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL="${NEXT_PUBLIC_SUPABASE_URL}" \
+            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}" \
+            -t "big-tracker:${IMAGE_TAG}" .
+          docker save "big-tracker:${IMAGE_TAG}" -o big-tracker.tar
+
+      - name: Upload image archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: big-tracker.tar
+          retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # Deploy — ส่ง image และ compose ไป VPS แล้วรัน
+  # ---------------------------------------------------------------------------
+  deploy:
+    name: deploy to VPS
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      IMAGE_TAG: ${{ github.ref_name }}
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+      VPS_DEPLOY_DIR: ${{ secrets.VPS_DEPLOY_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download image archive
+        uses: actions/download-artifact@v4
+        with:
+          name: image
+
+      - name: Set up SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Copy files to VPS
+        run: |
+          SSH_OPTS=(-i ~/.ssh/id_deploy -p "$VPS_PORT")
+          SCP_OPTS=(-i ~/.ssh/id_deploy -P "$VPS_PORT")
+          ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "mkdir -p '$VPS_DEPLOY_DIR'"
+          scp "${SCP_OPTS[@]}" big-tracker.tar "$VPS_USER@$VPS_HOST:$VPS_DEPLOY_DIR/"
+          scp "${SCP_OPTS[@]}" docker-compose.prod.yml "$VPS_USER@$VPS_HOST:$VPS_DEPLOY_DIR/docker-compose.yml"
+
+      - name: Load image and start container
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" bash -s <<EOF
+          set -euo pipefail
+          cd "$VPS_DEPLOY_DIR"
+          test -f server.env || { echo "server.env not found in $VPS_DEPLOY_DIR"; exit 1; }
+          docker load -i big-tracker.tar
+          rm -f big-tracker.tar
+          IMAGE_TAG="$IMAGE_TAG" docker compose up -d --remove-orphans
+          docker image prune -f
+          docker compose ps
+          EOF
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy
