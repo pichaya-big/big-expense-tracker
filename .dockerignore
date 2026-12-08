@@ -1,0 +1,16 @@
+# ไม่ส่งไฟล์เหล่านี้เข้า build context (ลดขนาดและกันของค้างจากเครื่อง local เข้า image)
+node_modules
+.next
+out
+build
+.git
+.github
+.env*
+*.tsbuildinfo
+npm-debug.log*
+Dockerfile
+.dockerignore
+docker-compose.yml
+*.zip
+README*.md
+AGENTS.md
