@@ -48,3 +48,8 @@ next-env.d.ts
 
 # prisma generated client
 /generated/prisma
+
+# AI tooling (ติดตั้งซ้ำได้จาก skills-lock.json)
+/.agents/
+/.windsurf/
+/.claude/
