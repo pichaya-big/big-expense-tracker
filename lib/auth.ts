@@ -8,7 +8,8 @@ import { createClient } from "@/lib/supabase/server";
  */
 export function isAllowedEmail(email: string | null | undefined): boolean {
   const allowed = process.env.ALLOWED_EMAIL?.trim().toLowerCase();
-  if (!allowed) return true;
+  // ใน production ต้องตั้ง ALLOWED_EMAIL เสมอ ถ้าลืมตั้งจะปฏิเสธทุกคน (fail-closed)
+  if (!allowed) return process.env.NODE_ENV !== "production";
   return email?.trim().toLowerCase() === allowed;
 }
 
