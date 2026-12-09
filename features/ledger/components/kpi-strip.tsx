@@ -5,18 +5,19 @@ import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { StatCard } from "@/components/ui/stat-card";
 import { useFinance } from "@/features/finance/finance-provider";
-import { currentMonthTransactions, summarize } from "@/features/finance/selectors";
+import { summarize } from "@/features/finance/selectors";
+import type { Transaction } from "@/features/finance/types";
 import { formatPercent, formatTHB } from "@/lib/format";
 
-export function KpiStrip() {
+/** การ์ดสรุปของเดือนที่เลือก ยอดคงเหลือสุทธิเป็นยอดสะสมทั้งหมด */
+export function KpiStrip({ transactions, monthLabel }: Readonly<{ transactions: Transaction[]; monthLabel: string }>) {
   const { state } = useFinance();
-  // ยอดคงเหลือสุทธิคือยอดสะสมทั้งหมด ส่วนรายรับ-รายจ่ายและอัตราการออมคิดเฉพาะเดือนนี้
   const balance = summarize(state.transactions).balance;
-  const s = summarize(currentMonthTransactions(state.transactions));
+  const s = summarize(transactions);
 
   return (
     <section
-      aria-label="สรุปยอดการเงินเดือนนี้"
+      aria-label={`สรุปยอดการเงินของ${monthLabel}`}
       className="grid grid-cols-1 items-stretch gap-gutter-md md:grid-cols-3"
     >
       <Card as="article" className="h-full flex-row items-center justify-between gap-gutter-md">
@@ -35,7 +36,7 @@ export function KpiStrip() {
       </Card>
 
       <StatCard
-        label="รายรับรวมเดือนนี้"
+        label={`รายรับรวม ${monthLabel}`}
         icon="south_west"
         iconTone="success"
         value={`+${formatTHB(s.income)}`}
@@ -44,7 +45,7 @@ export function KpiStrip() {
       />
 
       <StatCard
-        label="รายจ่ายรวมเดือนนี้"
+        label={`รายจ่ายรวม ${monthLabel}`}
         icon="north_east"
         iconTone="error"
         value={`-${formatTHB(s.expense)}`}

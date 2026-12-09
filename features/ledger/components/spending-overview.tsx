@@ -4,9 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { useFinance } from "@/features/finance/finance-provider";
-import { currentMonthTransactions, expenseByCategory, summarize } from "@/features/finance/selectors";
+import { expenseByCategory, summarize } from "@/features/finance/selectors";
+import type { Transaction } from "@/features/finance/types";
 import { toneVar } from "@/features/finance/tones";
-import { buildTrend, hasHistory, monthStats } from "@/features/analytics/derive";
+import { buildTrend, hasHistory } from "@/features/analytics/derive";
 import { cn } from "@/lib/cn";
 import { formatPercent, formatTHB } from "@/lib/format";
 
@@ -56,11 +57,13 @@ function Donut({ segments, centerLabel }: { segments: { color: string; share: nu
 }
 
 /** Ledger sidebar card: category donut + 6-month income/expense mini bars. */
-export function SpendingOverview() {
+export function SpendingOverview({
+  transactions,
+  monthLabel,
+}: Readonly<{ transactions: Transaction[]; monthLabel: string }>) {
   const { state } = useFinance();
-  const thisMonth = currentMonthTransactions(state.transactions);
-  const summary = summarize(thisMonth);
-  const totals = expenseByCategory(thisMonth, state.categories);
+  const summary = summarize(transactions);
+  const totals = expenseByCategory(transactions, state.categories);
 
   const segments = totals.map((t) => ({
     name: t.name,
@@ -68,7 +71,6 @@ export function SpendingOverview() {
     color: toneVar[t.category?.tone ?? "primary"],
   }));
 
-  const stats = monthStats(state.transactions);
   // กราฟย้อนหลังแสดงเมื่อมีรายการเก่ากว่า 1 เดือนเท่านั้น
   const showTrend = hasHistory(state.transactions);
   const bars = showTrend ? buildTrend(state.transactions, "6m") : [];
@@ -78,8 +80,8 @@ export function SpendingOverview() {
     <Card id="analytics" as="article">
       <CardHeader
         title="สัดส่วนรายจ่ายตามหมวด"
-        description="เทียบสัดส่วนการใช้จ่ายกับรายรับเดือนนี้"
-        action={<Badge className="shrink-0 py-1">{stats.shortLabel}</Badge>}
+        description="เทียบสัดส่วนการใช้จ่ายกับรายรับของเดือนที่เลือก"
+        action={<Badge className="shrink-0 py-1">{monthLabel}</Badge>}
       />
 
       {totals.length === 0 ? (

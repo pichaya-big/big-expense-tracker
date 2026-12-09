@@ -36,6 +36,12 @@ export function toThaiMonthYear(date: Date): string {
   return `${THAI_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear() + 543}`;
 }
 
+/** Date (UTC) → "ธ.ค. 69" (พ.ศ. 2 หลัก) */
+export function toThaiMonthShort(date: Date): string {
+  const year = String((date.getUTCFullYear() + 543) % 100).padStart(2, "0");
+  return `${THAI_MONTHS[date.getUTCMonth()]} ${year}`;
+}
+
 const THAI_WEEKDAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

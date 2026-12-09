@@ -113,13 +113,18 @@ export function goalProgress(goal: Goal): number {
   return goal.target > 0 ? Math.min(100, Math.round((goal.saved / goal.target) * 100)) : 0;
 }
 
+/** รายการของเดือนที่กำหนด ("YYYY-MM") */
+export function transactionsInMonth(transactions: Transaction[], month: string): Transaction[] {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return transactions.filter((t) => {
+    const at = parseThaiDate(t.date);
+    return at.getUTCFullYear() === year && at.getUTCMonth() === monthNumber - 1;
+  });
+}
+
 /** รายการของเดือนปัจจุบันตามเวลาไทย (ใช้กับตัวเลขที่ป้ายเขียนว่า "เดือนนี้" และงบรายเดือน) */
 export function currentMonthTransactions(transactions: Transaction[], now: Date = new Date()): Transaction[] {
   const bangkok = new Date(now.getTime() + 7 * 3_600_000);
-  const year = bangkok.getUTCFullYear();
-  const month = bangkok.getUTCMonth();
-  return transactions.filter((t) => {
-    const at = parseThaiDate(t.date);
-    return at.getUTCFullYear() === year && at.getUTCMonth() === month;
-  });
+  const month = `${bangkok.getUTCFullYear()}-${String(bangkok.getUTCMonth() + 1).padStart(2, "0")}`;
+  return transactionsInMonth(transactions, month);
 }
