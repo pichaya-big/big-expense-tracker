@@ -26,7 +26,7 @@ export function LedgerView() {
     <>
       <div className="flex flex-wrap items-center justify-end gap-gutter-sm">
         <label className="flex items-center gap-gutter-sm font-label text-label-sm text-on-surface-variant">
-          เดือนที่แสดงสรุป
+          <span>เดือนที่แสดงสรุป</span>
           <input
             type="month"
             value={month}
@@ -44,7 +44,8 @@ export function LedgerView() {
           <DailySummary />
           <LedgerPanel />
         </div>
-        <div className="flex flex-col gap-gutter-lg lg:col-span-5">
+        {/* บนมือถือวางฟอร์มบันทึกไว้เหนือรายการ จะได้กรอกข้อมูลได้โดยไม่ต้องเลื่อนลงไปล่างสุด */}
+        <div className="order-first flex flex-col gap-gutter-lg lg:order-0 lg:col-span-5">
           <QuickAddForm />
           <SpendingOverview transactions={monthTransactions} monthLabel={monthLabel} />
         </div>
