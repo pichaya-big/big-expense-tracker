@@ -17,7 +17,9 @@ const STEP = 500;
 export function BudgetList() {
   const { state, dispatch } = useFinance();
   const rows = budgetRows(state.budgets, currentMonthTransactions(state.transactions), state.categories);
-  const anyNear = rows.some((r) => r.nearLimit);
+  // การแจ้งเตือนงบ ปิดได้จากหน้าตั้งค่า (budgetAlert)
+  const alertOn = state.preferences.budgetAlert;
+  const anyNear = alertOn && rows.some((r) => r.nearLimit);
 
   return (
     <Card id="budget" aria-label="ตั้งค่างบประมาณรายหมวด">
@@ -25,9 +27,11 @@ export function BudgetList() {
         title="งบประมาณแยกตามหมวดหมู่"
         description="เลื่อนปรับเพดานงบประมาณได้ทันที ระบบจะคำนวณยอดคงเหลือให้อัตโนมัติ"
         action={
-          <Badge tone={anyNear ? "error" : "success"} className="shrink-0 py-1">
-            {anyNear ? "มีหมวดใกล้เต็มงบ" : "อยู่ในเกณฑ์ดี"}
-          </Badge>
+          alertOn ? (
+            <Badge tone={anyNear ? "error" : "success"} className="shrink-0 py-1">
+              {anyNear ? "มีหมวดใกล้เต็มงบ" : "อยู่ในเกณฑ์ดี"}
+            </Badge>
+          ) : undefined
         }
       />
 
