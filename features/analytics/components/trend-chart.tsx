@@ -17,7 +17,7 @@ function readout(p: TrendPoint) {
   return `${p.label}: รับ ${formatTHBShort(p.income)} · จ่าย ${formatTHBShort(p.expense)} · คงเหลือ ${formatTHBShort(p.income - p.expense)}`;
 }
 
-function Chart({ data, onSelect }: { data: TrendPoint[]; onSelect: (index: number) => void }) {
+function Chart({ data, onSelect }: Readonly<{ data: TrendPoint[]; onSelect: (index: number) => void }>) {
   const max = Math.max(...data.map((d) => Math.max(d.income, d.expense)), 10000);
   const step = PLOT_W / data.length;
   const barW = Math.min(20, step * 0.28);
@@ -67,7 +67,7 @@ function Chart({ data, onSelect }: { data: TrendPoint[]; onSelect: (index: numbe
 
       <polyline fill="none" stroke="var(--c-tertiary)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={net.map((p) => `${p.x},${p.y}`).join(" ")} />
       {net.map((p, i) => (
-        <circle key={i} cx={p.x} cy={p.y} r="4.5" fill="var(--c-surface-lowest)" stroke="var(--c-tertiary)" strokeWidth="2.5" pointerEvents="none" />
+        <circle key={data[i].label} cx={p.x} cy={p.y} r="4.5" fill="var(--c-surface-lowest)" stroke="var(--c-tertiary)" strokeWidth="2.5" pointerEvents="none" />
       ))}
     </svg>
   );
@@ -94,7 +94,7 @@ export function TrendChart() {
   }
 
   const data = buildTrend(state.transactions, period);
-  const index = selected && selected.period === period ? selected.index : data.length - 1;
+  const index = selected?.period === period ? selected.index : data.length - 1;
 
   return (
     <Card as="article">
@@ -118,7 +118,7 @@ export function TrendChart() {
       </div>
 
       <div className="w-full overflow-x-auto">
-        <div className="min-w-[600px]">
+        <div className="min-w-150">
           <Chart data={data} onSelect={(i) => setSelected({ period, index: i })} />
         </div>
       </div>
