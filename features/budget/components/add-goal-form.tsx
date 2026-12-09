@@ -4,21 +4,25 @@ import { useState, type FormEvent } from "react";
 import { IconBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
-import { Field, NumberInput, TextInput } from "@/components/ui/field";
+import { Field, NumberInput, TextInput, fieldClass } from "@/components/ui/field";
 import { useFinance } from "@/features/finance/finance-provider";
 import { nextId } from "@/lib/id";
+import { shiftIsoDate, todayBangkokIso, toThaiMonthYear } from "@/lib/thai-date";
 
 export function AddGoalForm() {
   const { dispatch } = useFinance();
   const [title, setTitle] = useState("");
   const [target, setTarget] = useState("");
   const [initial, setInitial] = useState("0");
+  // ค่าเริ่มต้นคือ 1 ปีข้างหน้า รูปแบบ "YYYY-MM"
+  const [deadline, setDeadline] = useState(() => shiftIsoDate(todayBangkokIso(), 365).slice(0, 7));
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const targetValue = Number(target);
     const initialValue = Number(initial) || 0;
-    if (!title.trim() || !targetValue || targetValue <= 0) return;
+    if (!title.trim() || !targetValue || targetValue <= 0 || !/^\d{4}-\d{2}$/.test(deadline)) return;
+    const [year, month] = deadline.split("-").map(Number);
 
     dispatch({
       type: "goal/add",
@@ -27,7 +31,7 @@ export function AddGoalForm() {
         title: title.trim(),
         saved: Math.min(targetValue, Math.max(0, initialValue)),
         target: targetValue,
-        deadline: "ธ.ค. 2570",
+        deadline: toThaiMonthYear(new Date(Date.UTC(year, month - 1, 1))),
       },
     });
     setTitle("");
@@ -59,6 +63,17 @@ export function AddGoalForm() {
             <NumberInput min={0} step={100} value={initial} onChange={(e) => setInitial(e.target.value)} />
           </Field>
         </div>
+        <Field label="เป้าหมายสำเร็จภายในเดือน">
+          <input
+            type="month"
+            required
+            value={deadline}
+            onChange={(e) => {
+              if (/^\d{4}-\d{2}$/.test(e.target.value)) setDeadline(e.target.value);
+            }}
+            className={fieldClass}
+          />
+        </Field>
         <Button type="submit" icon="add_circle" fullWidth>
           เพิ่มเป้าหมายการออม
         </Button>
