@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppVersion } from "@/components/layout/app-version";
 import { PageHeader } from "@/components/layout/page-header";
 import { CategoryManager } from "@/features/settings/components/category-manager";
 import { PaymentMethodsCard } from "@/features/settings/components/payment-methods-card";
@@ -22,6 +23,7 @@ export default function SettingsPage() {
           <ProfileCard />
           <PaymentMethodsCard />
           <PreferencesCard />
+          <AppVersion />
         </div>
       </div>
     </>

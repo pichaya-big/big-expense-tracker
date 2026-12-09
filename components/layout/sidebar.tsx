@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { useFinance } from "@/features/finance/finance-provider";
+import { AppVersion } from "./app-version";
 import { BrandMark } from "./brand-mark";
 import { isActive, navItems } from "./nav-items";
 import { SignOutButton } from "./sign-out-button";
@@ -43,6 +44,7 @@ export function Sidebar() {
         </nav>
       </div>
 
+      <div className="flex flex-col gap-gutter-xs">
       <div className="tactile-card-soft flex items-center gap-gutter-sm rounded-lg border border-outline-variant/40 bg-surface-lowest p-gutter-sm">
         <Avatar name={profile.name} src={profile.avatar} />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -55,6 +57,8 @@ export function Sidebar() {
         </div>
         <ThemeToggle className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
         <SignOutButton />
+      </div>
+      <AppVersion />
       </div>
     </aside>
   );
