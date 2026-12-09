@@ -28,6 +28,9 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/node_modules ./node_modules
+# next start อ่าน config ตอนรันด้วย ถ้าไม่มีไฟล์นี้ cacheComponents จะไม่ทำงาน
+# แล้วหน้าที่ใช้ cookies()/connection() จะ error DYNAMIC_SERVER_USAGE
+COPY --from=build /app/next.config.ts ./next.config.ts
 # .next เป็นของ user node เพื่อให้ next start เขียน cache ได้ตอนรัน
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build /app/public ./public
