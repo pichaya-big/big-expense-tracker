@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Anuphan, JetBrains_Mono, Noto_Sans_Thai } from "next/font/google";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -29,7 +29,17 @@ export const metadata: Metadata = {
     default: "ตั้งใจ — บันทึกรายรับ-รายจ่ายและวิเคราะห์",
     template: "%s · ตั้งใจ",
   },
+  // iOS ใช้ชื่อนี้ใต้ไอคอนและเปิดแบบเต็มจอเมื่อเพิ่มลงหน้าจอโฮม
+  appleWebApp: { capable: true, title: "Big Tracker", statusBarStyle: "default" },
   description: "บันทึกง่าย เห็นภาพชัด — สมุดบัญชีรายรับ-รายจ่าย งบประมาณ และเป้าหมายการออมส่วนบุคคล",
+};
+
+// สีแถบสถานะของมือถือ ตามธีมสว่าง/มืด (ค่าเดียวกับ --c-surface ใน globals.css)
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbf9f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#131412" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

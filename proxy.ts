@@ -40,7 +40,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // ไม่รันกับไฟล์ static / รูป / favicon
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // ไม่รันกับไฟล์ static / รูป / favicon / manifest (browser ดึง manifest โดยไม่ส่ง cookie
+    // ถ้าโดนเด้งไป /login จะติดตั้งแอปไม่ได้)
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
