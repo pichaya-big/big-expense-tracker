@@ -3,6 +3,7 @@ import type { Category, FinanceState, Goal, Preferences, Profile, Transaction } 
 
 export type FinanceAction =
   | { type: "transaction/add"; transaction: Transaction }
+  | { type: "transaction/update"; transaction: Transaction }
   | { type: "transaction/remove"; id: number }
   | { type: "budget/setLimit"; category: string; limit: number }
   | { type: "goal/add"; goal: Goal }
@@ -23,6 +24,12 @@ export function financeReducer(state: FinanceState, action: FinanceAction): Fina
 
     case "transaction/add":
       return { ...state, transactions: [action.transaction, ...state.transactions] };
+
+    case "transaction/update":
+      return {
+        ...state,
+        transactions: state.transactions.map((t) => (t.id === action.transaction.id ? action.transaction : t)),
+      };
 
     case "transaction/remove":
       return { ...state, transactions: state.transactions.filter((t) => t.id !== action.id) };

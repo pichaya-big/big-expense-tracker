@@ -103,6 +103,14 @@ export async function applyFinanceAction(action: FinanceAction): Promise<Finance
       await prisma.transaction.create({ data: await transactionData(prisma, action.transaction) });
       break;
 
+    case "transaction/update":
+      // updateMany: ถ้า id ไม่มีอยู่แล้วจะไม่ทำอะไร และหน้าบ้านจะซิงก์กลับเป็นข้อมูลจริง
+      await prisma.transaction.updateMany({
+        where: { id: id(action.transaction.id) },
+        data: await transactionData(prisma, action.transaction),
+      });
+      break;
+
     case "transaction/remove":
       await prisma.transaction.deleteMany({ where: { id: id(action.id) } });
       break;
