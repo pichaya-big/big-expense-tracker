@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import { formatTHB } from "@/lib/format";
 import type { Transaction } from "@/features/finance/types";
+import { EditTransactionForm } from "./edit-transaction-form";
 
 interface LedgerTableProps {
   transactions: Transaction[];
@@ -28,7 +29,15 @@ function Amount({ transaction }: { transaction: Transaction }) {
   );
 }
 
-function Details({ transaction, onRemove }: { transaction: Transaction; onRemove: () => void }) {
+function Details({
+  transaction,
+  onEdit,
+  onRemove,
+}: {
+  transaction: Transaction;
+  onEdit: () => void;
+  onRemove: () => void;
+}) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
       <div className="flex flex-wrap items-center gap-x-gutter-md gap-y-1 font-body text-body-sm text-on-surface-variant">
@@ -39,22 +48,39 @@ function Details({ transaction, onRemove }: { transaction: Transaction; onRemove
           หมายเหตุ: <strong className="text-on-surface">{transaction.note || "-"}</strong>
         </span>
       </div>
-      <Button variant="danger" compact icon="delete" onClick={onRemove}>
-        ลบรายการ
-      </Button>
+      <div className="flex items-center gap-gutter-sm">
+        <Button variant="secondary" compact icon="edit" onClick={onEdit}>
+          แก้ไข
+        </Button>
+        <Button variant="danger" compact icon="delete" onClick={onRemove}>
+          ลบรายการ
+        </Button>
+      </div>
     </div>
   );
 }
 
-/** Table on md+, stacked list on phones. Rows expand to show method, note and delete. */
+/** Table on md+, stacked list on phones. Rows expand to show details; "แก้ไข" swaps in an edit form. */
 export function LedgerTable({ transactions, onRemove }: LedgerTableProps) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
-  const toggle = (id: number) => setExpandedId((current) => (current === id ? null : id));
+  const toggle = (id: number) => {
+    setExpandedId((current) => (current === id ? null : id));
+    setEditingId(null);
+  };
   const remove = (id: number) => {
     setExpandedId(null);
+    setEditingId(null);
     onRemove(id);
   };
+
+  const renderExpanded = (t: Transaction) =>
+    editingId === t.id ? (
+      <EditTransactionForm transaction={t} onDone={() => setEditingId(null)} />
+    ) : (
+      <Details transaction={t} onEdit={() => setEditingId(t.id)} onRemove={() => remove(t.id)} />
+    );
 
   return (
     <div className="overflow-hidden rounded-md border border-outline-variant/40">
@@ -105,7 +131,7 @@ export function LedgerTable({ transactions, onRemove }: LedgerTableProps) {
                   {expanded && (
                     <tr className="bg-surface-low/80">
                       <td colSpan={5} className="px-gutter-md py-3">
-                        <Details transaction={t} onRemove={() => remove(t.id)} />
+                        {renderExpanded(t)}
                       </td>
                     </tr>
                   )}
@@ -136,11 +162,7 @@ export function LedgerTable({ transactions, onRemove }: LedgerTableProps) {
                 </span>
                 <Amount transaction={t} />
               </button>
-              {expanded && (
-                <div className="bg-surface-low/80 px-gutter-md py-3">
-                  <Details transaction={t} onRemove={() => remove(t.id)} />
-                </div>
-              )}
+              {expanded && <div className="bg-surface-low/80 px-gutter-md py-3">{renderExpanded(t)}</div>}
             </li>
           );
         })}
