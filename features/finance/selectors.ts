@@ -1,3 +1,4 @@
+import { parseThaiDate } from "@/lib/thai-date";
 import type { Budget, Category, Goal, Transaction } from "./types";
 
 export interface Summary {
@@ -110,4 +111,15 @@ export function budgetRows(
 
 export function goalProgress(goal: Goal): number {
   return goal.target > 0 ? Math.min(100, Math.round((goal.saved / goal.target) * 100)) : 0;
+}
+
+/** รายการของเดือนปัจจุบันตามเวลาไทย (ใช้กับตัวเลขที่ป้ายเขียนว่า "เดือนนี้" และงบรายเดือน) */
+export function currentMonthTransactions(transactions: Transaction[], now: Date = new Date()): Transaction[] {
+  const bangkok = new Date(now.getTime() + 7 * 3_600_000);
+  const year = bangkok.getUTCFullYear();
+  const month = bangkok.getUTCMonth();
+  return transactions.filter((t) => {
+    const at = parseThaiDate(t.date);
+    return at.getUTCFullYear() === year && at.getUTCMonth() === month;
+  });
 }
