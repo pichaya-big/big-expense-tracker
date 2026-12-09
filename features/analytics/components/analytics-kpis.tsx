@@ -5,20 +5,15 @@ import { StatCard } from "@/components/ui/stat-card";
 import { useFinance } from "@/features/finance/finance-provider";
 import { expenseByCategory, summarize } from "@/features/finance/selectors";
 import { formatPercent, formatTHB } from "@/lib/format";
-import { monthlyTrend } from "../data";
-
-const DAYS_IN_MONTH = 30;
-const LAST_MONTH_EXPENSE = monthlyTrend[monthlyTrend.length - 2].expense;
+import { monthStats } from "../derive";
 
 export function AnalyticsKpis() {
   const { state } = useFinance();
   const s = summarize(state.transactions);
   const top = expenseByCategory(state.transactions, state.categories)[0];
-
-  const dailyAverage = s.expense / DAYS_IN_MONTH;
-  const lastMonthDaily = LAST_MONTH_EXPENSE / DAYS_IN_MONTH;
-  const change = lastMonthDaily > 0 ? ((dailyAverage - lastMonthDaily) / lastMonthDaily) * 100 : 0;
-  const down = change <= 0;
+  const stats = monthStats(state.transactions);
+  const change = stats.dailyChange;
+  const down = change !== null && change <= 0;
 
   return (
     <section
@@ -28,13 +23,17 @@ export function AnalyticsKpis() {
       <StatCard
         label="รายจ่ายเฉลี่ยต่อวัน"
         icon="today"
-        value={formatTHB(dailyAverage)}
+        value={formatTHB(stats.dailyAverage)}
         footer={
           <span className="flex flex-wrap items-center gap-gutter-xs">
-            <Badge tone={down ? "success" : "error"} icon={down ? "trending_down" : "trending_up"}>
-              {down ? "ลดลง" : "เพิ่มขึ้น"} {formatPercent(Math.abs(change))}
-            </Badge>
-            <span>เทียบเดือน พ.ย.</span>
+            {change !== null && (
+              <Badge tone={down ? "success" : "error"} icon={down ? "trending_down" : "trending_up"}>
+                {down ? "ลดลง" : "เพิ่มขึ้น"} {formatPercent(Math.abs(change))}
+              </Badge>
+            )}
+            <span>
+              {stats.hasPrevious ? `เทียบเดือน ${stats.previousLabel}` : "ยังไม่มีข้อมูลเดือนก่อนให้เทียบ"}
+            </span>
           </span>
         }
       />

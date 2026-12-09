@@ -9,10 +9,11 @@ import { budgetRows } from "@/features/finance/selectors";
 import { toneText } from "@/features/finance/tones";
 import { cn } from "@/lib/cn";
 import { formatTHB, formatTHBShort } from "@/lib/format";
-import { categoryChange } from "../data";
+import { monthStats } from "../derive";
 
 export function CategoryComparison() {
   const { state } = useFinance();
+  const stats = monthStats(state.transactions);
   const rows = budgetRows(state.budgets, state.transactions, state.categories).sort(
     (a, b) => b.spent - a.spent,
   );
@@ -22,12 +23,18 @@ export function CategoryComparison() {
       <CardHeader
         title="เปรียบเทียบรายจ่ายตามหมวด"
         description="เทียบกับเดือนก่อนหน้าและงบประมาณที่ตั้งไว้"
-        action={<Badge className="shrink-0 py-1">ธ.ค. vs พ.ย.</Badge>}
+        action={
+          stats.hasPrevious ? (
+            <Badge className="shrink-0 py-1">
+              {stats.currentLabel} vs {stats.previousLabel}
+            </Badge>
+          ) : undefined
+        }
       />
       <ul className="flex flex-col gap-gutter-md">
         {rows.map((row) => {
           const tone = row.category?.tone ?? "primary";
-          const change = categoryChange[row.budget.category];
+          const change = stats.categoryChange.get(row.budget.category);
           return (
             <li
               key={row.budget.category}

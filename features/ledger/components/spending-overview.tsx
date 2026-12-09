@@ -6,7 +6,7 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { useFinance } from "@/features/finance/finance-provider";
 import { expenseByCategory, summarize } from "@/features/finance/selectors";
 import { toneVar } from "@/features/finance/tones";
-import { monthlyTrend } from "@/features/analytics/data";
+import { buildTrend, hasHistory, monthStats } from "@/features/analytics/derive";
 import { cn } from "@/lib/cn";
 import { formatPercent, formatTHB } from "@/lib/format";
 
@@ -67,9 +67,10 @@ export function SpendingOverview() {
     color: toneVar[t.category?.tone ?? "primary"],
   }));
 
-  // Last bar of the mini chart mirrors the live December figures.
-  const history = monthlyTrend.slice(0, -1);
-  const bars = [...history, { label: "ธ.ค.", income: summary.income, expense: summary.expense }];
+  const stats = monthStats(state.transactions);
+  // กราฟย้อนหลังแสดงเมื่อมีรายการเก่ากว่า 1 เดือนเท่านั้น
+  const showTrend = hasHistory(state.transactions);
+  const bars = showTrend ? buildTrend(state.transactions, "6m") : [];
   const max = Math.max(...bars.map((b) => Math.max(b.income, b.expense)), 1);
 
   return (
@@ -77,7 +78,7 @@ export function SpendingOverview() {
       <CardHeader
         title="สัดส่วนรายจ่ายตามหมวด"
         description="เทียบสัดส่วนการใช้จ่ายกับรายรับเดือนนี้"
-        action={<Badge className="shrink-0 py-1">ธ.ค. 69</Badge>}
+        action={<Badge className="shrink-0 py-1">{stats.shortLabel}</Badge>}
       />
 
       {totals.length === 0 ? (
@@ -109,6 +110,7 @@ export function SpendingOverview() {
         </div>
       )}
 
+      {showTrend && (
       <div className="flex flex-col gap-gutter-sm border-t border-outline-variant/30 pt-gutter-md">
         <div className="flex items-center justify-between">
           <span className="font-label text-label-sm text-on-surface-variant">แนวโน้มรายรับ-รายจ่าย 6 เดือน</span>
@@ -132,6 +134,7 @@ export function SpendingOverview() {
           })}
         </div>
       </div>
+      )}
     </Card>
   );
 }

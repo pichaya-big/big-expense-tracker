@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { Card, CardHeader } from "@/components/ui/card";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { useFinance } from "@/features/finance/finance-provider";
 import { formatTHBShort } from "@/lib/format";
-import { trendDatasets, trendPeriodOptions, type TrendPeriod, type TrendPoint } from "../data";
+import { buildTrend, hasHistory, trendPeriodOptions, type TrendPeriod, type TrendPoint } from "../derive";
 
 const W = 720;
 const H = 230;
@@ -73,11 +74,26 @@ function Chart({ data, onSelect }: { data: TrendPoint[]; onSelect: (index: numbe
 }
 
 export function TrendChart() {
+  const { state } = useFinance();
   const [period, setPeriod] = useState<TrendPeriod>("6m");
   // `selected` is an index into the current dataset; null means "latest period".
   const [selected, setSelected] = useState<{ period: TrendPeriod; index: number } | null>(null);
 
-  const data = trendDatasets[period];
+  if (!hasHistory(state.transactions)) {
+    return (
+      <Card as="article">
+        <CardHeader
+          title="แนวโน้มกระแสเงินสดและรายจ่าย"
+          description="เปรียบเทียบรายรับ รายจ่าย และเงินออมสุทธิในแต่ละช่วงเวลา"
+        />
+        <p className="py-gutter-lg text-center font-body text-body-sm text-on-surface-variant">
+          กราฟแนวโน้มจะแสดงเมื่อมีรายการเก่ากว่า 1 เดือน
+        </p>
+      </Card>
+    );
+  }
+
+  const data = buildTrend(state.transactions, period);
   const index = selected && selected.period === period ? selected.index : data.length - 1;
 
   return (
