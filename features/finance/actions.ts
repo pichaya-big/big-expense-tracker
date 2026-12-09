@@ -4,7 +4,7 @@ import { getAllowedUser } from "@/lib/auth";
 import { parseThaiDate } from "@/lib/thai-date";
 import type { FinanceAction } from "./finance-reducer";
 import { getDb, isDatabaseConfigured, loadFinanceState } from "./queries";
-import type { FinanceState, Tone, TransactionType } from "./types";
+import type { FinanceState, Tone, Transaction, TransactionType } from "./types";
 
 // Server Action เป็น endpoint ที่ใครก็ยิง POST มาได้ จึงตรวจสิทธิ์และ input ทุกครั้ง
 
@@ -72,33 +72,36 @@ export async function refreshFinanceState(): Promise<FinanceState> {
   return loadFinanceState();
 }
 
+type Db = Awaited<ReturnType<typeof getDb>>;
+
+/** ตรวจรายการจาก client แล้วแปลงเป็นข้อมูลที่ Prisma รับ (หมวดและช่องทางต้องมีอยู่จริง) */
+async function transactionData(prisma: Db, t: Transaction) {
+  const type = oneOf(t.type, TYPES, "type");
+  const [category, method] = await Promise.all([
+    prisma.category.findFirst({ where: { name: text(t.category, "category", 100), type } }),
+    prisma.paymentMethod.findFirst({ where: { name: text(t.method, "method", 100) } }),
+  ]);
+  if (!category || !method) throw new Error("Unknown category or payment method");
+  return {
+    occurredAt: parseThaiDate(text(t.date, "date", 30)),
+    title: text(t.title, "title", 200),
+    type,
+    amount: money(t.amount, "amount"),
+    note: typeof t.note === "string" ? t.note.trim().slice(0, 500) : "",
+    categoryId: category.id,
+    paymentMethodId: method.id,
+  };
+}
+
 /** รับ action เดียวกับ reducer ฝั่งหน้าบ้าน บันทึกลง DB แล้วคืน state ล่าสุดทั้งก้อน */
 export async function applyFinanceAction(action: FinanceAction): Promise<FinanceState> {
   await assertAccess();
   const prisma = await getDb();
 
   switch (action.type) {
-    case "transaction/add": {
-      const t = action.transaction;
-      const type = oneOf(t.type, TYPES, "type");
-      const [category, method] = await Promise.all([
-        prisma.category.findFirst({ where: { name: text(t.category, "category", 100), type } }),
-        prisma.paymentMethod.findFirst({ where: { name: text(t.method, "method", 100) } }),
-      ]);
-      if (!category || !method) throw new Error("Unknown category or payment method");
-      await prisma.transaction.create({
-        data: {
-          occurredAt: parseThaiDate(text(t.date, "date", 30)),
-          title: text(t.title, "title", 200),
-          type,
-          amount: money(t.amount, "amount"),
-          note: typeof t.note === "string" ? t.note.trim().slice(0, 500) : "",
-          categoryId: category.id,
-          paymentMethodId: method.id,
-        },
-      });
+    case "transaction/add":
+      await prisma.transaction.create({ data: await transactionData(prisma, action.transaction) });
       break;
-    }
 
     case "transaction/remove":
       await prisma.transaction.deleteMany({ where: { id: id(action.id) } });
