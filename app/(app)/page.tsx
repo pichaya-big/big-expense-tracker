@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
+import { DailySummary } from "@/features/ledger/components/daily-summary";
 import { KpiStrip } from "@/features/ledger/components/kpi-strip";
 import { LedgerPanel } from "@/features/ledger/components/ledger-panel";
 import { QuickAddForm } from "@/features/ledger/components/quick-add-form";
@@ -16,7 +17,8 @@ export default function LedgerPage() {
       />
       <KpiStrip />
       <div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="flex flex-col gap-gutter-lg lg:col-span-7">
+          <DailySummary />
           <LedgerPanel />
         </div>
         <div className="flex flex-col gap-gutter-lg lg:col-span-5">

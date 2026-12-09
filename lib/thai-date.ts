@@ -35,3 +35,33 @@ export function toThaiDate(date: Date): string {
 export function toThaiMonthYear(date: Date): string {
   return `${THAI_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear() + 543}`;
 }
+
+const THAI_WEEKDAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Date (UTC) → "2026-12-08" (ใช้เป็นค่าของ input type="date" และเทียบวันกัน) */
+export function toIsoDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+/** วันนี้ตามเวลาไทย เป็น "YYYY-MM-DD" */
+export function todayBangkokIso(now: Date = new Date()): string {
+  return toIsoDate(new Date(now.getTime() + 7 * 3_600_000));
+}
+
+export function isIsoDate(value: string): boolean {
+  return ISO_DATE.test(value) && !Number.isNaN(Date.parse(value));
+}
+
+/** เลื่อนวันที่แบบ "YYYY-MM-DD" ไปกี่วันก็ได้ (ลบได้) */
+export function shiftIsoDate(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return toIsoDate(date);
+}
+
+/** "2026-12-08" → "วันอังคาร 8 ธ.ค. 2569" */
+export function formatThaiLongDate(iso: string): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  return `วัน${THAI_WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()} ${THAI_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear() + 543}`;
+}
