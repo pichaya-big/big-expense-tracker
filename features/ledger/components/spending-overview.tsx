@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { useFinance } from "@/features/finance/finance-provider";
-import { expenseByCategory, summarize } from "@/features/finance/selectors";
+import { currentMonthTransactions, expenseByCategory, summarize } from "@/features/finance/selectors";
 import { toneVar } from "@/features/finance/tones";
 import { buildTrend, hasHistory, monthStats } from "@/features/analytics/derive";
 import { cn } from "@/lib/cn";
@@ -58,8 +58,9 @@ function Donut({ segments, centerLabel }: { segments: { color: string; share: nu
 /** Ledger sidebar card: category donut + 6-month income/expense mini bars. */
 export function SpendingOverview() {
   const { state } = useFinance();
-  const summary = summarize(state.transactions);
-  const totals = expenseByCategory(state.transactions, state.categories);
+  const thisMonth = currentMonthTransactions(state.transactions);
+  const summary = summarize(thisMonth);
+  const totals = expenseByCategory(thisMonth, state.categories);
 
   const segments = totals.map((t) => ({
     name: t.name,

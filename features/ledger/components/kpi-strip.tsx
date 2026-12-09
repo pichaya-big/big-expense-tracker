@@ -5,12 +5,14 @@ import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { StatCard } from "@/components/ui/stat-card";
 import { useFinance } from "@/features/finance/finance-provider";
-import { summarize } from "@/features/finance/selectors";
+import { currentMonthTransactions, summarize } from "@/features/finance/selectors";
 import { formatPercent, formatTHB } from "@/lib/format";
 
 export function KpiStrip() {
   const { state } = useFinance();
-  const s = summarize(state.transactions);
+  // ยอดคงเหลือสุทธิคือยอดสะสมทั้งหมด ส่วนรายรับ-รายจ่ายและอัตราการออมคิดเฉพาะเดือนนี้
+  const balance = summarize(state.transactions).balance;
+  const s = summarize(currentMonthTransactions(state.transactions));
 
   return (
     <section
@@ -20,7 +22,7 @@ export function KpiStrip() {
       <Card as="article" className="h-full flex-row items-center justify-between gap-gutter-md">
         <div className="flex min-w-0 flex-col gap-gutter-xs">
           <span className="font-title text-title-md text-on-surface-variant">ยอดคงเหลือสุทธิ</span>
-          <p className="font-mono text-mono-lg tabular-nums text-on-surface">{formatTHB(s.balance)}</p>
+          <p className="font-mono text-mono-lg tabular-nums text-on-surface">{formatTHB(balance)}</p>
           <div className="mt-1">
             <Badge tone="success" icon="trending_up">
               ออมได้ {formatPercent(s.savingsRate)}

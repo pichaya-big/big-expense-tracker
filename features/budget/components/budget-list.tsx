@@ -5,7 +5,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { useFinance } from "@/features/finance/finance-provider";
-import { budgetRows } from "@/features/finance/selectors";
+import { budgetRows, currentMonthTransactions } from "@/features/finance/selectors";
 import { toneText } from "@/features/finance/tones";
 import { cn } from "@/lib/cn";
 import { formatTHB, formatTHBShort } from "@/lib/format";
@@ -16,7 +16,7 @@ const STEP = 500;
 
 export function BudgetList() {
   const { state, dispatch } = useFinance();
-  const rows = budgetRows(state.budgets, state.transactions, state.categories);
+  const rows = budgetRows(state.budgets, currentMonthTransactions(state.transactions), state.categories);
   const anyNear = rows.some((r) => r.nearLimit);
 
   return (

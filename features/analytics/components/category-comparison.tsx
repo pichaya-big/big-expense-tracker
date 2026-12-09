@@ -5,7 +5,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { useFinance } from "@/features/finance/finance-provider";
-import { budgetRows } from "@/features/finance/selectors";
+import { budgetRows, currentMonthTransactions } from "@/features/finance/selectors";
 import { toneText } from "@/features/finance/tones";
 import { cn } from "@/lib/cn";
 import { formatTHB, formatTHBShort } from "@/lib/format";
@@ -14,7 +14,7 @@ import { monthStats } from "../derive";
 export function CategoryComparison() {
   const { state } = useFinance();
   const stats = monthStats(state.transactions);
-  const rows = budgetRows(state.budgets, state.transactions, state.categories).sort(
+  const rows = budgetRows(state.budgets, currentMonthTransactions(state.transactions), state.categories).sort(
     (a, b) => b.spent - a.spent,
   );
 

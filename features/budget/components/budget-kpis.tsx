@@ -2,12 +2,12 @@
 
 import { StatCard } from "@/components/ui/stat-card";
 import { useFinance } from "@/features/finance/finance-provider";
-import { budgetRows } from "@/features/finance/selectors";
+import { budgetRows, currentMonthTransactions } from "@/features/finance/selectors";
 import { formatPercent, formatTHB, formatTHBShort } from "@/lib/format";
 
 export function BudgetKpis() {
   const { state } = useFinance();
-  const rows = budgetRows(state.budgets, state.transactions, state.categories);
+  const rows = budgetRows(state.budgets, currentMonthTransactions(state.transactions), state.categories);
   const totalLimit = rows.reduce((sum, r) => sum + r.budget.limit, 0);
   const spent = rows.reduce((sum, r) => sum + r.spent, 0);
   const remaining = totalLimit - spent;

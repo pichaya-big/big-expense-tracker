@@ -3,14 +3,15 @@
 import { Badge } from "@/components/ui/badge";
 import { StatCard } from "@/components/ui/stat-card";
 import { useFinance } from "@/features/finance/finance-provider";
-import { expenseByCategory, summarize } from "@/features/finance/selectors";
+import { currentMonthTransactions, expenseByCategory, summarize } from "@/features/finance/selectors";
 import { formatPercent, formatTHB } from "@/lib/format";
 import { monthStats } from "../derive";
 
 export function AnalyticsKpis() {
   const { state } = useFinance();
-  const s = summarize(state.transactions);
-  const top = expenseByCategory(state.transactions, state.categories)[0];
+  const thisMonth = currentMonthTransactions(state.transactions);
+  const s = summarize(thisMonth);
+  const top = expenseByCategory(thisMonth, state.categories)[0];
   const stats = monthStats(state.transactions);
   const change = stats.dailyChange;
   const down = change !== null && change <= 0;
