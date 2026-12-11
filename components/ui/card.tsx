@@ -14,7 +14,7 @@ export function Card({ as: Tag = "section", className, children, ...rest }: Card
   return (
     <Tag
       className={cn(
-        "tactile-card flex flex-col gap-gutter-md rounded-lg border border-outline-variant/40 bg-surface-lowest p-gutter-lg",
+        "tactile-card flex flex-col gap-gutter-md rounded-3xl border border-outline-variant/30 bg-surface-lowest p-gutter-lg",
         className,
       )}
       {...rest}

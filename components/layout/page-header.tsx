@@ -14,12 +14,12 @@ export function PageHeader({ title, description }: PageHeaderProps) {
   return (
     <header className="flex flex-col justify-between gap-gutter-md sm:flex-row sm:items-center">
       <div className="flex flex-col gap-gutter-xs">
-        <h1 className="text-balance font-headline text-headline-lg text-on-surface">{title}</h1>
-        <p className="text-pretty font-body text-body-md text-on-surface-variant">{description}</p>
+        <h1 className="text-balance font-headline text-headline-md text-on-surface sm:text-headline-lg">{title}</h1>
+        <p className="text-pretty font-body text-body-sm text-on-surface-variant sm:text-body-md">{description}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-gutter-sm">
-        <div className="tactile-well inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant/50 bg-surface-low px-gutter-md py-2">
+        <div className="tactile-card-soft inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant/40 bg-surface-lowest px-gutter-md py-2">
           <Icon name="calendar_month" className="text-primary" />
           <select
             aria-label="เลือกเดือนที่แสดงผล"
