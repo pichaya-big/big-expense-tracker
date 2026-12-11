@@ -1,5 +1,4 @@
 import { Icon } from "@/components/ui/icon";
-import { ExportButton } from "./export-button";
 
 interface PageHeaderProps {
   title: string;
@@ -36,7 +35,6 @@ export function PageHeader({ title, description }: PageHeaderProps) {
             </option>
           </select>
         </div>
-        <ExportButton />
       </div>
     </header>
   );
