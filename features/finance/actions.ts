@@ -3,6 +3,7 @@
 import { getAllowedUser } from "@/lib/auth";
 import { parseThaiDate } from "@/lib/thai-date";
 import type { FinanceAction } from "./finance-reducer";
+import { PAYMENT_ICON_NAMES } from "./payment-icons";
 import { getDb, isDatabaseConfigured, loadFinanceState } from "./queries";
 import type { FinanceState, Tone, Transaction, TransactionType } from "./types";
 
@@ -196,6 +197,32 @@ export async function applyFinanceAction(action: FinanceAction): Promise<Finance
           data: { enabled: !method.enabled },
         });
       }
+      break;
+    }
+
+    case "paymentMethod/add": {
+      const m = action.method;
+      const name = text(m.name, "name", MAX_NAME_LENGTH);
+      // name เป็น unique ทั้งตาราง — ถ้ามีอยู่แล้วไม่ทำอะไร (เหมือนที่ reducer ทำ)
+      const exists = await prisma.paymentMethod.findUnique({ where: { name } });
+      if (exists) break;
+      await prisma.paymentMethod.create({
+        data: {
+          name,
+          icon: oneOf(m.icon, PAYMENT_ICON_NAMES, "icon"),
+          tone: oneOf(m.tone, TONES, "tone"),
+          enabled: true,
+        },
+      });
+      break;
+    }
+
+    case "paymentMethod/remove": {
+      const methodId = id(action.id);
+      // ถ้ามีรายการใช้ช่องทางนี้อยู่ ไม่ลบ (FK) — หน้าบ้านจะซิงก์กลับมาเป็นข้อมูลจริง
+      const used = await prisma.transaction.count({ where: { paymentMethodId: methodId } });
+      if (used > 0) break;
+      await prisma.paymentMethod.deleteMany({ where: { id: methodId } });
       break;
     }
 

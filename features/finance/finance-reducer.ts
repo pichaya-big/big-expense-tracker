@@ -1,5 +1,13 @@
 import { initialFinanceState } from "./data";
-import type { Category, FinanceState, Goal, Preferences, Profile, Transaction } from "./types";
+import type {
+  Category,
+  FinanceState,
+  Goal,
+  PaymentMethod,
+  Preferences,
+  Profile,
+  Transaction,
+} from "./types";
 
 export type FinanceAction =
   | { type: "transaction/add"; transaction: Transaction }
@@ -11,6 +19,8 @@ export type FinanceAction =
   | { type: "category/add"; category: Category }
   | { type: "category/remove"; id: number }
   | { type: "paymentMethod/toggle"; id: number }
+  | { type: "paymentMethod/add"; method: PaymentMethod }
+  | { type: "paymentMethod/remove"; id: number }
   | { type: "preferences/update"; patch: Partial<Preferences> }
   | { type: "profile/update"; patch: Partial<Profile> }
   | { type: "reset" }
@@ -87,6 +97,19 @@ export function financeReducer(state: FinanceState, action: FinanceAction): Fina
           m.id === action.id ? { ...m, enabled: !m.enabled } : m,
         ),
       };
+
+    case "paymentMethod/add": {
+      const { method } = action;
+      if (state.paymentMethods.some((m) => m.name === method.name)) return state;
+      return { ...state, paymentMethods: [...state.paymentMethods, method] };
+    }
+
+    case "paymentMethod/remove": {
+      const target = state.paymentMethods.find((m) => m.id === action.id);
+      // ช่องทางที่มีรายการใช้อยู่ลบไม่ได้ (เหมือนฝั่งเซิร์ฟเวอร์)
+      if (!target || state.transactions.some((t) => t.method === target.name)) return state;
+      return { ...state, paymentMethods: state.paymentMethods.filter((m) => m.id !== action.id) };
+    }
 
     case "preferences/update":
       return { ...state, preferences: { ...state.preferences, ...action.patch } };
