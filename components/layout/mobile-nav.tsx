@@ -15,7 +15,7 @@ export function MobileNav() {
       aria-label="เมนูหลักมือถือ"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant/40 bg-surface-lowest px-gutter-sm py-2 lg:hidden"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-4 gap-1">
+      <ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
         {navItems.map((item) => {
           const active = isActive(pathname, item.href);
           return (
