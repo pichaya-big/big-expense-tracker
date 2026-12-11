@@ -82,6 +82,20 @@ model Goal {
   deadline DateTime @db.Date
 }
 
+// การออกกำลังกาย แยกจากการเงินทั้งหมด (ไม่เชื่อมกับ Transaction/Category)
+// activity เก็บชื่อกิจกรรมจากรายการที่กำหนดไว้ในโค้ด (features/fitness/model.ts) ฝั่งเซิร์ฟเวอร์ตรวจซ้ำ
+model Workout {
+  id          Int      @id @default(autoincrement())
+  occurredAt  DateTime @db.Date
+  activity    String
+  durationMin Int
+  distanceKm  Decimal? @db.Decimal(6, 2)
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([occurredAt])
+}
+
 // ตารางนี้มีแถวเดียว (id = 1) เก็บการตั้งค่าของแอปและโปรไฟล์ผู้ใช้
 // avatar เก็บเป็น data URL ของรูปที่ย่อแล้ว (ฝั่งหน้าบ้านย่อเหลือ ~256px) ไม่ต้องใช้ Storage
 model Preferences {
