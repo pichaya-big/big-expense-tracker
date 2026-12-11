@@ -1,17 +1,8 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/page-header";
-import { LedgerView } from "@/features/ledger/components/ledger-view";
+import { DashboardView } from "@/features/ledger/components/dashboard-view";
 
-export const metadata: Metadata = { title: "สมุดบัญชี" };
+export const metadata: Metadata = { title: "ภาพรวมการเงิน" };
 
-export default function LedgerPage() {
-  return (
-    <>
-      <PageHeader
-        title="สมุดบัญชีและวิเคราะห์การเงิน"
-        description="จดบันทึกรายรับ-รายจ่ายประจำวัน พร้อมสรุปสัดส่วนการใช้จ่ายแบบเรียลไทม์"
-      />
-      <LedgerView />
-    </>
-  );
+export default function DashboardPage() {
+  return <DashboardView />;
 }
