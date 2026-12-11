@@ -68,3 +68,14 @@ export function totalsOf(workouts: Workout[]): Totals {
 export function monthOf(iso: string): string {
   return iso.slice(0, 7);
 }
+
+/** เดือนย้อนหลัง `count` เดือนรวมเดือนปัจจุบัน ("YYYY-MM") เรียงเก่า → ใหม่ */
+export function lastMonths(currentMonth: string, count: number): string[] {
+  const [year, monthNumber] = currentMonth.split("-").map(Number);
+  return Array.from({ length: count }, (_, i) => {
+    const index = year * 12 + (monthNumber - 1) - (count - 1 - i);
+    const y = Math.floor(index / 12);
+    const m = (index % 12) + 1;
+    return `${y}-${String(m).padStart(2, "0")}`;
+  });
+}
