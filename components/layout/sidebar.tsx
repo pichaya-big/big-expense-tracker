@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { useFinance } from "@/features/finance/finance-provider";
 import { AppVersion } from "./app-version";
 import { BrandMark } from "./brand-mark";
-import { isActive, navItems } from "./nav-items";
+import { isActive, navSections } from "./nav-items";
 import { SignOutButton } from "./sign-out-button";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -21,27 +21,30 @@ export function Sidebar() {
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col justify-between gap-gutter-md border-r border-outline-variant/40 bg-surface-low p-gutter-lg lg:flex">
       <div className="flex flex-col gap-gutter-lg">
         <BrandMark />
-        <nav aria-label="เมนูหลัก" className="flex flex-col gap-gutter-xs">
-          {navItems.map((item) => {
-            const active = isActive(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-gutter-sm rounded-md px-gutter-md py-3 font-label text-label-lg transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  active
-                    ? "tactile-card-soft border border-outline-variant/40 bg-surface-lowest text-primary"
-                    : "text-on-surface-variant hover:bg-surface-container",
-                )}
-              >
-                <Icon name={item.icon} filled={active} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        {navSections.map((section) => (
+          <nav key={section.id} aria-label={section.label} className="flex flex-col gap-gutter-xs">
+            <span className="px-gutter-md pb-1 font-label text-label-sm text-on-surface-variant">{section.label}</span>
+            {section.items.map((item) => {
+              const active = isActive(pathname, item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-gutter-sm rounded-md px-gutter-md py-3 font-label text-label-lg transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                    active
+                      ? "tactile-card-soft border border-outline-variant/40 bg-surface-lowest text-primary"
+                      : "text-on-surface-variant hover:bg-surface-container",
+                  )}
+                >
+                  <Icon name={item.icon} filled={active} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        ))}
       </div>
 
       <div className="flex flex-col gap-gutter-xs">
