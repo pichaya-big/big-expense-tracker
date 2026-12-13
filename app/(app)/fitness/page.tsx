@@ -4,6 +4,7 @@ import { isDatabaseConfigured } from "@/features/finance/queries";
 import { FitnessView } from "@/features/fitness/components/fitness-view";
 import { PLAN, type TrainingSession } from "@/features/fitness/plan";
 import { loadPlan } from "@/features/fitness/queries";
+import { logger } from "@/lib/logger";
 
 export const metadata: Metadata = { title: "แผนซ้อมวิ่ง" };
 
@@ -22,6 +23,7 @@ async function FitnessData() {
   const sessions: TrainingSession[] = persist
     ? await loadPlan()
     : PLAN.map((p, i) => ({ ...p, id: i + 1, done: false, photo: null }));
+  logger.debug("fitness page rendered", { persist, sessions: sessions.length });
   return <FitnessView initialSessions={sessions} persist={persist} />;
 }
 

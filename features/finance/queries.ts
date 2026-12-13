@@ -1,10 +1,18 @@
 import { toThaiDate, toThaiMonthYear } from "@/lib/thai-date";
+import { logger } from "@/lib/logger";
 import { initialFinanceState } from "./data";
 import type { FinanceState } from "./types";
 
+let warnedNoDatabase = false;
+
 /** มี DATABASE_URL หรือไม่ — ถ้าไม่มี แอปจะทำงานแบบเดิม (ข้อมูลในหน่วยความจำ ไม่บันทึกลง DB) */
 export function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL);
+  const configured = Boolean(process.env.DATABASE_URL);
+  if (!configured && !warnedNoDatabase) {
+    warnedNoDatabase = true; // เตือนครั้งเดียวต่อโปรเซส ไม่ท่วมล็อก
+    logger.warn("DATABASE_URL is missing: running without persistence (demo mode)");
+  }
+  return configured;
 }
 
 /** โหลด Prisma แบบ lazy เพื่อไม่ให้ import พังตอนที่ยังไม่ได้ตั้งค่า DATABASE_URL */
