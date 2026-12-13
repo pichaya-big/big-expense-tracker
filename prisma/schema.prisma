@@ -82,8 +82,19 @@ model Goal {
   deadline DateTime @db.Date
 }
 
-// การออกกำลังกาย แยกจากการเงินทั้งหมด (ไม่เชื่อมกับ Transaction/Category)
-// activity เก็บชื่อกิจกรรมจากรายการที่กำหนดไว้ในโค้ด (features/fitness/model.ts) ฝั่งเซิร์ฟเวอร์ตรวจซ้ำ
+// แผนซ้อมวิ่ง BAAC 10.5 กม. ข้อมูลตั้งต้นมาจาก features/fitness/plan.ts (ใส่ให้เองเมื่อตารางว่าง)
+model TrainingSession {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @unique @db.Date
+  title     String
+  kind      String
+  week      Int
+  done      Boolean  @default(false)
+  note      String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+// บันทึกออกกำลังกายแบบอิสระ (แยกจากการเงิน) ปัจจุบันแอปไม่ได้ใช้แล้ว เก็บตารางไว้เพื่อไม่ให้ข้อมูลเดิมหาย
 model Workout {
   id          Int      @id @default(autoincrement())
   occurredAt  DateTime @db.Date
