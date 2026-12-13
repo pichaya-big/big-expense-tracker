@@ -71,24 +71,30 @@ function SessionRow({ session: s, isToday, isNext, locked, future, onToggle, onN
           role="checkbox"
           aria-checked={s.done}
           aria-label={`${s.title} ${formatThaiLongDate(s.date)}`}
+          aria-describedby={future ? `future-${s.id}` : undefined}
+          title={future ? "ยังไม่ถึงวันซ้อม" : undefined}
           disabled={locked || future}
           onClick={() => onToggle(s.id, !s.done)}
-          className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40",
-            s.done ? "border-primary bg-primary text-on-primary" : "border-outline-variant bg-surface-lowest",
-          )}
+          className="group -m-1.5 flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none disabled:cursor-not-allowed"
         >
-          {s.done && <Icon name="check" />}
-        </button>
-        <div className="flex min-w-0 flex-1 flex-col">
           <span
             className={cn(
-              "flex items-center gap-gutter-xs truncate font-label text-label-lg text-on-surface",
-              s.done && "text-on-surface-variant line-through",
+              "flex size-8 items-center justify-center rounded-full border transition-colors duration-100 group-focus-visible:ring-2 group-focus-visible:ring-primary group-disabled:opacity-40",
+              s.done ? "border-primary bg-primary text-on-primary" : "border-outline-variant bg-surface-lowest",
             )}
           >
-            {isRace && <Icon name="flag" filled className="text-primary" />}
-            {s.title}
+            {s.done && <Icon name="check" />}
+          </span>
+        </button>
+        {future && (
+          <span id={`future-${s.id}`} className="sr-only">
+            ยังไม่ถึงวันซ้อม ติ๊กไม่ได้
+          </span>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="flex min-w-0 items-center gap-gutter-xs font-label text-label-lg text-on-surface">
+            {isRace && <Icon name="flag" filled className="shrink-0 text-primary" />}
+            <span className={cn("truncate", s.done && "text-on-surface-variant line-through")}>{s.title}</span>
             {isToday && <Badge tone="accent">วันนี้</Badge>}
             {isNext && <Badge tone="neutral">ถัดไป</Badge>}
           </span>
@@ -106,7 +112,7 @@ function SessionRow({ session: s, isToday, isNext, locked, future, onToggle, onN
         onBlur={() => {
           if (note.trim() !== s.note) onNote(s.id, note);
         }}
-        className="w-full rounded-xl border border-outline-variant/40 bg-surface-low px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 sm:w-56"
+        className="w-full rounded-xl border border-outline-variant/40 bg-surface-low px-gutter-sm py-2.5 font-body text-body-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 sm:w-56"
       />
     </li>
   );
