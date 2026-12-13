@@ -35,8 +35,7 @@ export const navSections: NavSection[] = [
     label: "ออกกำลังกาย",
     homeHref: "/fitness",
     items: [
-      { href: "/fitness", label: "บันทึกวันนี้", shortLabel: "บันทึก", icon: "directions_run", exact: true },
-      { href: "/fitness/summary", label: "สรุปรายเดือน", shortLabel: "สรุป", icon: "bar_chart" },
+      { href: "/fitness", label: "แผนซ้อมวิ่ง", shortLabel: "แผนซ้อม", icon: "directions_run", exact: true },
     ],
   },
 ];
