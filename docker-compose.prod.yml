@@ -21,6 +21,14 @@ services:
     # (NEXT_PUBLIC_SUPABASE_* ถูกฝังใน image ตอน build แล้ว ไม่ต้องใส่ซ้ำ)
     env_file:
       - server.env
+    # รูปแนบของรายการซ้อมวิ่งถูกเก็บเป็นไฟล์ที่นี่ (ฐานข้อมูลเก็บแค่ชื่อไฟล์)
+    # ต้องสร้างโฟลเดอร์ uploads ข้างไฟล์ compose บน VPS และให้ uid 1000 (user node) เขียนได้:
+    #   mkdir -p uploads && chown 1000:1000 uploads
+    # ถ้าไม่ผูก volume รูปจะหายทุกครั้งที่ deploy เพราะ container ถูกสร้างใหม่
+    environment:
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - ./uploads:/app/uploads
     networks:
       - nginx-proxy-net
 

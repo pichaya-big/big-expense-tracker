@@ -1,19 +1,32 @@
 import { getDb } from "@/features/finance/queries";
 import { toIsoDate } from "@/lib/thai-date";
-import type { Workout } from "./model";
+import { PLAN, type SessionKind, type TrainingSession } from "./plan";
 
-/** การออกกำลังกายทั้งหมด เรียงจากล่าสุด (เรียกเฉพาะตอนมี DATABASE_URL) */
-export async function loadWorkouts(): Promise<Workout[]> {
+/**
+ * แผนซ้อมทั้งหมดเรียงตามวัน (เรียกเฉพาะตอนมี DATABASE_URL)
+ * ถ้าตารางยังว่างจะใส่แผนตั้งต้นให้ก่อน วันที่ซ้ำถูกข้ามจึงปลอดภัยแม้เปิดหน้าพร้อมกัน
+ */
+export async function loadPlan(): Promise<TrainingSession[]> {
   const prisma = await getDb();
-  const rows = await prisma.workout.findMany({
-    orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
-  });
-  return rows.map((w) => ({
-    id: w.id,
-    date: toIsoDate(w.occurredAt),
-    activity: w.activity,
-    durationMin: w.durationMin,
-    distanceKm: w.distanceKm === null ? null : w.distanceKm.toNumber(),
-    note: w.note,
+  if ((await prisma.trainingSession.count()) === 0) {
+    await prisma.trainingSession.createMany({
+      data: PLAN.map((p) => ({
+        date: new Date(`${p.date}T00:00:00Z`),
+        title: p.title,
+        kind: p.kind,
+        week: p.week,
+      })),
+      skipDuplicates: true,
+    });
+  }
+  const rows = await prisma.trainingSession.findMany({ orderBy: { date: "asc" } });
+  return rows.map((r) => ({
+    id: r.id,
+    date: toIsoDate(r.date),
+    title: r.title,
+    kind: r.kind as SessionKind,
+    week: r.week,
+    done: r.done,
+    photo: r.photoPath,
   }));
 }
