@@ -12,23 +12,36 @@ import {
 
 const sessions: TrainingSession[] = PLAN.map((p, i) => ({ ...p, id: i + 1, done: false, note: "" }));
 
-test("PLAN has 25 sessions from 2026-12-13 week 0 to race day week 8, dates ascending", () => {
-  assert.equal(PLAN.length, 25);
-  assert.deepEqual(PLAN[0], { date: "2026-12-13", title: "วิ่งเบา 20 นาที", kind: "easy", week: 0 });
-  const last = PLAN[24];
-  assert.equal(last.date, "2027-02-07");
+test("PLAN starts 2026-12-13 week 0 and ends on race day week 8, dates ascending", () => {
+  assert.equal(PLAN.length, 32);
+  assert.equal(PLAN[0].date, "2026-12-13");
+  assert.equal(PLAN[0].kind, "easy");
+  assert.equal(PLAN[0].week, 0);
+  const last = PLAN[PLAN.length - 1];
+  assert.equal(last.date, RACE.date);
   assert.equal(last.kind, "race");
   assert.equal(last.week, 8);
   for (let i = 1; i < PLAN.length; i++) assert.ok(PLAN[i].date > PLAN[i - 1].date);
 });
 
-test("PLAN last date equals RACE.date, one race session, 2027-01-31 is long 9 km", () => {
-  assert.equal(PLAN[24].date, RACE.date);
-  assert.equal(PLAN.filter((p) => p.kind === "race").length, 1);
-  const jan31 = PLAN.find((p) => p.date === "2027-01-31");
-  assert.equal(jan31?.title, "วิ่งยาว 9 กม.");
-  assert.equal(jan31?.kind, "long");
-  assert.equal(PLAN.find((p) => p.date === "2027-02-02")?.title, "วิ่งเบา 3–4 กม.");
+test("PLAN has one test, one race, seven long runs; weeks 1-7 have 4 runs each", () => {
+  const count = (k: string) => PLAN.filter((p) => p.kind === k).length;
+  assert.equal(count("race"), 1);
+  assert.equal(count("test"), 1);
+  assert.equal(count("long"), 7);
+  assert.equal(PLAN.find((p) => p.kind === "test")?.date, "2026-12-17");
+  for (let w = 1; w <= 7; w++) assert.equal(PLAN.filter((p) => p.week === w).length, 4, `week ${w}`);
+});
+
+test("PLAN long runs grow 5 to 10 km then drop to 8 km the week before the taper", () => {
+  const longs = PLAN.filter((p) => p.kind === "long").map((p) => p.title.match(/(\d+) กม\./)?.[1]);
+  assert.deepEqual(longs, ["5", "6", "7", "8", "9", "10", "8"]);
+});
+
+test("PLAN has quality sessions on Thursdays of weeks 2-7", () => {
+  const quality = PLAN.filter((p) => p.kind === "quality");
+  assert.equal(quality.length, 6);
+  for (const q of quality) assert.equal(new Date(`${q.date}T00:00:00Z`).getUTCDay(), 4);
 });
 
 test("daysUntil counts whole days, negative when past", () => {

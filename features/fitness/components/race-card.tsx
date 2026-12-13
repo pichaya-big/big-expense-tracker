@@ -31,7 +31,7 @@ export function RaceCard({ sessions, today }: Readonly<RaceCardProps>) {
           <div className="flex min-w-0 flex-col">
             <h2 className="font-headline text-title-md text-on-surface">{RACE.name}</h2>
             <p className="font-body text-body-sm text-on-surface-variant">
-              {RACE.distanceKm} กม. · {formatThaiLongDate(RACE.date)}
+              {RACE.distanceKm} กม. · {formatThaiLongDate(RACE.date)} · {RACE.target}
             </p>
           </div>
         </div>

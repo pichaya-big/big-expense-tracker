@@ -94,7 +94,7 @@ function SessionRow({ session: s, isToday, isNext, locked, future, onToggle, onN
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-gutter-xs font-label text-label-lg text-on-surface">
             {isRace && <Icon name="flag" filled className="shrink-0 text-primary" />}
-            <span className={cn("truncate", s.done && "text-on-surface-variant line-through")}>{s.title}</span>
+            <span className={cn("min-w-0 break-words", s.done && "text-on-surface-variant line-through")}>{s.title}</span>
             {isToday && <Badge tone="accent">วันนี้</Badge>}
             {isNext && <Badge tone="neutral">ถัดไป</Badge>}
           </span>

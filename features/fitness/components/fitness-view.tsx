@@ -37,7 +37,7 @@ export function FitnessView({ initialSessions, persist }: Readonly<FitnessViewPr
       <header className="flex flex-col gap-gutter-xs">
         <h1 className="font-headline text-headline-md text-on-surface sm:text-headline-lg">แผนซ้อมวิ่ง</h1>
         <p className="font-body text-body-sm text-on-surface-variant sm:text-body-md">
-          ตามตารางซ้อม 8 สัปดาห์ ก่อนวันแข่ง
+          แผน 8 สัปดาห์ วิ่ง 4 วัน/สัปดาห์ วันวิ่งเร็วและเทมโปให้อุ่นเครื่องและเย็นลงอย่างละ 10 นาที
         </p>
       </header>
 
