@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { todayBangkokIso } from "@/lib/thai-date";
 import { setSessionDone, setSessionNote } from "../actions";
 import type { TrainingSession } from "../plan";
@@ -16,14 +16,15 @@ interface FitnessViewProps {
 export function FitnessView({ initialSessions, persist }: Readonly<FitnessViewProps>) {
   const [sessions, setSessions] = useState<TrainingSession[]>(initialSessions);
   const [error, setError] = useState("");
-  const [pending, startTransition] = useTransition();
+  // ต่อคิวการบันทึกให้ทำทีละรายการตามลำดับ ผลของรายการเก่าจะไม่มาทับรายการใหม่ และไม่ต้องล็อกช่องระหว่างบันทึก
+  const queue = useRef<Promise<void>>(Promise.resolve());
   const today = todayBangkokIso();
 
   function run(task: () => Promise<TrainingSession[]>) {
-    setError("");
-    startTransition(async () => {
+    queue.current = queue.current.then(async () => {
       try {
         setSessions(await task());
+        setError("");
       } catch (err) {
         console.error("Failed to update training session", err);
         setError("บันทึกไม่สำเร็จ ลองอีกครั้ง");
@@ -56,7 +57,6 @@ export function FitnessView({ initialSessions, persist }: Readonly<FitnessViewPr
         sessions={sessions}
         today={today}
         persist={persist}
-        pending={pending}
         onToggle={(id, done) => run(() => setSessionDone(id, done))}
         onNote={(id, note) => run(() => setSessionNote(id, note))}
       />

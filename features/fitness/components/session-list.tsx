@@ -13,12 +13,11 @@ interface SessionListProps {
   today: string;
   /** false เมื่อยังไม่ได้ตั้งค่าฐานข้อมูล จะติ๊กหรือบันทึกไม่ได้ */
   persist: boolean;
-  pending: boolean;
   onToggle: (id: number, done: boolean) => void;
   onNote: (id: number, note: string) => void;
 }
 
-export function SessionList({ sessions, today, persist, pending, onToggle, onNote }: Readonly<SessionListProps>) {
+export function SessionList({ sessions, today, persist, onToggle, onNote }: Readonly<SessionListProps>) {
   const focus = pickFocus(sessions, today);
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -32,7 +31,7 @@ export function SessionList({ sessions, today, persist, pending, onToggle, onNot
                 session={s}
                 isToday={focus.today?.id === s.id}
                 isNext={focus.next?.id === s.id}
-                locked={!persist || pending}
+                locked={!persist}
                 future={s.date > today}
                 onToggle={onToggle}
                 onNote={onNote}
