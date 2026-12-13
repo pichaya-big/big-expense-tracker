@@ -53,3 +53,6 @@ next-env.d.ts
 /.agents/
 /.windsurf/
 /.claude/
+
+# รูปแนบของรายการซ้อม (เก็บบนดิสก์ของ server ไม่ commit)
+/uploads/

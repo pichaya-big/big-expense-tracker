@@ -21,7 +21,7 @@ async function FitnessData() {
   // ไม่มีฐานข้อมูลก็ยังดูแผนได้ แต่ติ๊กหรือบันทึกไม่ได้
   const sessions: TrainingSession[] = persist
     ? await loadPlan()
-    : PLAN.map((p, i) => ({ ...p, id: i + 1, done: false, note: "" }));
+    : PLAN.map((p, i) => ({ ...p, id: i + 1, done: false, photo: null }));
   return <FitnessView initialSessions={sessions} persist={persist} />;
 }
 

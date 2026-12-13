@@ -10,7 +10,7 @@ import {
   type TrainingSession,
 } from "./plan";
 
-const sessions: TrainingSession[] = PLAN.map((p, i) => ({ ...p, id: i + 1, done: false, note: "" }));
+const sessions: TrainingSession[] = PLAN.map((p, i) => ({ ...p, id: i + 1, done: false, photo: null }));
 
 test("PLAN starts 2026-12-13 week 0 and ends on race day week 8, dates ascending", () => {
   assert.equal(PLAN.length, 32);

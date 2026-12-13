@@ -90,7 +90,9 @@ model TrainingSession {
   kind      String
   week      Int
   done      Boolean  @default(false)
-  note      String   @default("")
+  note      String   @default("") // ไม่ใช้บนหน้าจอแล้ว (แทนด้วยรูปแนบ) เก็บไว้ไม่ให้ข้อความเดิมหาย
+  // ชื่อไฟล์รูปที่เซิร์ฟเวอร์สร้างเอง อยู่ในโฟลเดอร์ UPLOAD_DIR (ดู features/fitness/photo-storage.ts)
+  photoPath String?
   updatedAt DateTime @updatedAt
 }
 

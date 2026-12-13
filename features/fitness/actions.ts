@@ -4,7 +4,7 @@ import { getAllowedUser } from "@/lib/auth";
 import { todayBangkokIso, toIsoDate } from "@/lib/thai-date";
 import { isDatabaseConfigured, getDb } from "@/features/finance/queries";
 import { loadPlan } from "./queries";
-import { MAX_NOTE_LENGTH, type TrainingSession } from "./plan";
+import type { TrainingSession } from "./plan";
 
 // Server Action เป็น endpoint ที่ใครก็ยิง POST มาได้ จึงตรวจสิทธิ์และ input ทุกครั้ง
 
@@ -28,16 +28,5 @@ export async function setSessionDone(id: number, done: boolean): Promise<Trainin
   if (!row) throw new Error("Not found");
   if (done && toIsoDate(row.date) > todayBangkokIso()) throw new Error("Future session");
   await prisma.trainingSession.update({ where: { id }, data: { done } });
-  return loadPlan();
-}
-
-/** บันทึกหมายเหตุของรายการซ้อม แล้วคืนแผนล่าสุด */
-export async function setSessionNote(id: number, note: string): Promise<TrainingSession[]> {
-  await assertAccess();
-  validId(id);
-  if (typeof note !== "string" || note.trim().length > MAX_NOTE_LENGTH) throw new Error("Invalid note");
-  const prisma = await getDb();
-  const result = await prisma.trainingSession.updateMany({ where: { id }, data: { note: note.trim() } });
-  if (result.count === 0) throw new Error("Not found");
   return loadPlan();
 }

@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 import { todayBangkokIso } from "@/lib/thai-date";
-import { setSessionDone, setSessionNote } from "../actions";
+import { setSessionDone } from "../actions";
 import type { TrainingSession } from "../plan";
 import { RaceCard } from "./race-card";
+import { resizePhoto } from "./resize-photo";
 import { SessionList } from "./session-list";
 
 interface FitnessViewProps {
@@ -58,8 +59,23 @@ export function FitnessView({ initialSessions, persist }: Readonly<FitnessViewPr
         today={today}
         persist={persist}
         onToggle={(id, done) => run(() => setSessionDone(id, done))}
-        onNote={(id, note) => run(() => setSessionNote(id, note))}
+        onPhoto={(id, file) => run(() => (file ? uploadPhoto(id, file) : deletePhoto(id)))}
       />
     </>
   );
+}
+
+async function sendPhoto(id: number, init: RequestInit): Promise<TrainingSession[]> {
+  const res = await fetch(`/api/fitness/photo/${id}`, init);
+  if (!res.ok) throw new Error(`Photo request failed: ${res.status}`);
+  return (await res.json()) as TrainingSession[];
+}
+
+async function uploadPhoto(id: number, file: File): Promise<TrainingSession[]> {
+  const blob = await resizePhoto(file);
+  return sendPhoto(id, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: blob });
+}
+
+function deletePhoto(id: number): Promise<TrainingSession[]> {
+  return sendPhoto(id, { method: "DELETE" });
 }

@@ -27,6 +27,6 @@ export async function loadPlan(): Promise<TrainingSession[]> {
     kind: r.kind as SessionKind,
     week: r.week,
     done: r.done,
-    note: r.note,
+    photo: r.photoPath,
   }));
 }

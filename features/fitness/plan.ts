@@ -15,7 +15,8 @@ export interface PlanSession {
 export interface TrainingSession extends PlanSession {
   id: number;
   done: boolean;
-  note: string;
+  /** ชื่อไฟล์รูปแนบ (null = ยังไม่มีรูป) ใช้เป็นตัวกันแคชของ URL ด้วย */
+  photo: string | null;
 }
 
 export const RACE = {
@@ -25,8 +26,6 @@ export const RACE = {
   /** เป้าเบื้องต้นจากเพซวิ่งเบา 7:00/กม. ให้ปรับหลังผลทดสอบ 3 กม. */
   target: "เป้าเบื้องต้น 60–63 นาที",
 } as const;
-
-export const MAX_NOTE_LENGTH = 200;
 
 function kindOf(title: string): SessionKind {
   if (title.startsWith("วันแข่ง")) return "race";
