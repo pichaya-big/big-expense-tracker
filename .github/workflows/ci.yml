@@ -4,6 +4,7 @@
 # Flow (ทำงานเฉพาะตอน push tag v* เช่น v0.1.0)
 #   check  : npm ci -> lint -> build -> tsc
 #   build  : docker image (tag = ชื่อ tag) -> save เป็น tar
+#   migrate: prisma migrate deploy กับฐานข้อมูลจริง (หลัง build ผ่าน ก่อน deploy)
 #   deploy : ส่ง tar + compose ไป VPS ผ่าน SSH -> docker load -> compose up
 #
 # Secrets (Settings > Secrets and variables > Actions)
@@ -14,9 +15,13 @@
 #   VPS_DEPLOY_DIR                        = โฟลเดอร์บน VPS เช่น /opt/big-tracker
 #   NEXT_PUBLIC_SUPABASE_URL              = ฝังใน image ตอน build
 #   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY  = ฝังใน image ตอน build
+#   MIGRATE_DATABASE_URL                  = connection string ที่ใช้รัน migration (ใส่ใน environment production)
+#                                           ใช้ Supabase pooler แบบ session (พอร์ต 5432) เพราะ runner ของ GitHub ใช้ IPv4
+#                                           ไม่ใช่พอร์ต 6543 (transaction mode ใช้รัน migration ไม่ได้)
 #
-# DATABASE_URL / ALLOWED_EMAIL อยู่ในไฟล์ server.env บน VPS ไม่ต้องใส่ใน GitHub
-# Migration: รัน `npm run db:deploy` จากเครื่องก่อน release ที่แก้ schema
+# DATABASE_URL / ALLOWED_EMAIL (ที่แอปใช้ตอนรัน) อยู่ในไฟล์ server.env บน VPS ไม่ต้องใส่ใน GitHub
+# Migration: job migrate รันเองทุก release (ไม่มี migration ใหม่ก็ไม่ทำอะไร) ถ้าไม่ตั้ง MIGRATE_DATABASE_URL จะหยุดก่อน deploy
+# ควรเขียน migration แบบเพิ่มอย่างเดียว (เพิ่มตาราง/คอลัมน์) เพราะ migrate รันก่อน container ใหม่ขึ้น
 #
 # Environment: production (ใส่ required reviewers ได้ใน Settings > Environments)
 # =============================================================================
@@ -97,11 +102,40 @@ jobs:
           retention-days: 1
 
   # ---------------------------------------------------------------------------
+  # Migrate — รัน migration ที่ยังไม่เคยรันกับฐานข้อมูลจริง ก่อนที่ container ใหม่จะขึ้น
+  # ---------------------------------------------------------------------------
+  migrate:
+    name: migrate database
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # prisma.config.ts อ่าน DIRECT_URL ก่อน DATABASE_URL
+      - name: Apply pending migrations
+        env:
+          DIRECT_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+        run: |
+          test -n "$DIRECT_URL" || { echo "::error::secret MIGRATE_DATABASE_URL is not set"; exit 1; }
+          npm run db:deploy
+
+  # ---------------------------------------------------------------------------
   # Deploy — ส่ง image และ compose ไป VPS แล้วรัน
   # ---------------------------------------------------------------------------
   deploy:
     name: deploy to VPS
-    needs: [build]
+    needs: [build, migrate]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
@@ -144,6 +178,10 @@ jobs:
           test -f server.env || { echo "server.env not found in $VPS_DEPLOY_DIR"; exit 1; }
           docker load -i big-tracker.tar
           rm -f big-tracker.tar
+          # โฟลเดอร์เก็บรูปแนบ ผูกเข้า container เป็น /app/uploads ต้องให้ user node (uid 1000) เขียนได้
+          # chown ผ่าน container ชั่วคราว (ใช้ image ที่เพิ่ง load) จึงไม่ต้องใช้ sudo
+          mkdir -p uploads
+          docker run --rm --user root -v "\$(pwd)/uploads:/data" --entrypoint chown "big-tracker:$IMAGE_TAG" -R 1000:1000 /data
           IMAGE_TAG="$IMAGE_TAG" docker compose up -d --remove-orphans
           docker image prune -f
           docker compose ps
